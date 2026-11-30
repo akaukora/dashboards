@@ -29,6 +29,9 @@ LEAGUE_PATH = os.path.join(HERE, "data", "league_weekly.json")
 SCORE_PATH = os.path.join(HERE, "data", "score_history.json")
 # Offline (classroom) French course sessions -- time Duolingo cannot see.
 OFFLINE_PATH = os.path.join(HERE, "data", "offline_sessions.json")
+# WordDive minutes, logged by hand (via the log page or a direct edit): one row
+# per period, columns start,end,minutes. Usually a Monday-to-Sunday week.
+WORDDIVE_PATH = os.path.join(HERE, "data", "worddive_weekly.csv")
 TEMPLATE_PATH = os.path.join(HERE, "dashboard_template.html")
 OUT_PATH = os.path.join(HERE, "index.html")
 
@@ -163,6 +166,17 @@ def main():
 
     template = open(TEMPLATE_PATH, encoding="utf-8").read()
     template = template.replace("__OFFLINE_JSON__", json.dumps(offline, ensure_ascii=False))
+    worddive = []
+    if os.path.exists(WORDDIVE_PATH):
+        import csv
+        with open(WORDDIVE_PATH, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                if row.get("start") and row.get("minutes", "").strip():
+                    worddive.append({"start": row["start"].strip(),
+                                     "end": (row.get("end") or row["start"]).strip(),
+                                     "minutes": float(row["minutes"])})
+        worddive.sort(key=lambda r: r["start"])
+    template = template.replace("__WORDDIVE_JSON__", json.dumps(worddive, ensure_ascii=False))
     template = template.replace(
         "__BUILT_AT__",
         json.dumps(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
@@ -183,7 +197,7 @@ def main():
     print(f"Wrote {OUT_PATH} with {len(data)} weeks "
           f"({len(data) - n_est} from emails, {n_est} XP-only from league scores); "
           f"{len(score_obs)} position observation(s), {scored} with a Score; "
-          f"{len(offline)} classroom session(s).")
+          f"{len(offline)} classroom session(s); {len(worddive)} WordDive period(s).")
 
 
 if __name__ == "__main__":

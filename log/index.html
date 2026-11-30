@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Data log</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Log">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5efe2" media="(prefers-color-scheme: light)">
+<!--
+  One page for every number the dashboards can't collect by themselves.
+  What it asks for, which file each entry goes to and how long counts as
+  "too long ago" all live in registry.json next to this page; this file is
+  only the engine. Entries are committed straight to the repo through
+  GitHub's API with a token kept in this browser, so the dashboards and
+  their workflows read them exactly as before.
+
+  Deliberately no third-party scripts: this page holds a write token.
+-->
+<style>
+  :root {
+    --bg: #14181c; --card: #1e252d; --card-2: #2c3440; --line: #2c3440; --line-2: #384352;
+    --text: #e6edf3; --text-2: #9ab; --text-3: #678;
+    --green: #00e054; --green-mark: #00a83f; --amber: #e3a21a; --amber-bg: rgba(227,162,26,.12); --red: #f0605d;
+    --radius: 10px; --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --card-border: #3a4452;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) { :root {
+    --bg: #f5efe2; --card: #fffdf7; --card-2: #ece5d4; --line: #e6dfcd; --line-2: #d1c7b1;
+    --text: #1e1a13; --text-2: #5a5446; --text-3: #7d7668; --green: #00a83f; --green-mark: #00913a;
+    --amber: #a86d00; --amber-bg: rgba(168,109,0,.10); --red: #c0392b; --card-border: transparent; color-scheme: light; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+  a { color: var(--text-2); }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 22px 16px 60px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  .conn { font-size: 13px; color: var(--text-3); }
+  .conn button { all: unset; cursor: pointer; color: var(--text-2); text-decoration: underline dotted; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .summary { display: flex; flex-direction: column; gap: 6px; }
+  .summary .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; text-decoration: none; color: inherit; }
+  .summary .row .t { font-weight: 600; }
+  .summary .ok-all { color: var(--green); font-weight: 600; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--green); margin: 22px 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 a { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; color: var(--text-3); }
+  h3 { font-size: 16px; margin: 0; }
+  .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+  .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .badge.ok { color: var(--green-mark); border: 1px solid var(--green-mark); }
+  .badge.due { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber); }
+  .badge.none { color: var(--text-3); border: 1px solid var(--line-2); }
+  .help { color: var(--text-3); font-size: 13px; margin: 0 0 10px; }
+  .last { color: var(--text-2); font-size: 13px; margin: 0 0 12px; }
+  form { display: grid; gap: 10px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+  label small { color: var(--text-3); font-size: 12px; }
+  input { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; padding: 9px 10px; width: 100%; }
+  input:focus { outline: 2px solid var(--green-mark); outline-offset: 0; border-color: transparent; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { all: unset; cursor: pointer; text-align: center; background: var(--green-mark); color: #fff; font-weight: 600; border-radius: 8px; padding: 10px 14px; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--text-2); border: 1px solid var(--line-2); font-weight: 500; }
+  .note { font-size: 13px; min-height: 1em; }
+  .note.err { color: var(--red); } .note.okmsg { color: var(--green); } .note.warn { color: var(--amber); }
+  .sessions { display: grid; gap: 6px; margin-bottom: 12px; }
+  .sess { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sess:last-child { border-bottom: none; }
+  .sess .d { font-variant-numeric: tabular-nums; } .sess .c { color: var(--text-3); font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; flex: none; }
+  .seg button { all: unset; cursor: pointer; padding: 6px 11px; font-size: 13px; color: var(--text-2); }
+  .seg button.on { background: var(--green-mark); color: #fff; font-weight: 600; }
+  .seg button.on.miss { background: var(--red); }
+  details summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
+  details[open] summary { margin-bottom: 10px; }
+  .token ol { margin: 0 0 10px; padding-left: 20px; color: var(--text-2); font-size: 13.5px; }
+  .token code { background: var(--card-2); border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+  .muted { color: var(--text-3); font-size: 13px; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--card-2); color: var(--text); border: 1px solid var(--line-2);
+           border-radius: 10px; padding: 10px 14px; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.35); max-width: calc(100% - 32px); }
+  .toast[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Data log</h1>
+    <div class="conn" id="conn">Loading…</div>
+  </header>
+
+  <div class="card summary" id="summary"><span class="muted">Checking what's due…</span></div>
+
+  <div id="topics"></div>
+
+  <div class="card token" id="tokenCard">
+    <details id="tokenDetails">
+      <summary id="tokenSummary">GitHub token</summary>
+      <div id="tokenBody"></div>
+    </details>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+const LS_KEY = "akaukora-log-token";
+let REG = null, TOKEN = null, LOGIN = null;
+const STATE = {};          // input id -> { rows, raw, error }
+
+/* ---------- small helpers ---------- */
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+// Dates are handled as YYYY-MM-DD strings in local time; arithmetic in UTC so
+// daylight saving never shifts a day.
+const localISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const TODAY = localISO();
+const parseISO = (s) => new Date(s + "T00:00:00Z");
+const addDays = (s, n) => { const d = parseISO(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const weekday = (s) => (parseISO(s).getUTCDay() + 6) % 7 + 1;          // 1 = Monday … 7 = Sunday
+const mondayOf = (s) => addDays(s, 1 - weekday(s));
+const fmtDate = (s) => parseISO(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: parseISO(s).getUTCFullYear() === parseISO(TODAY).getUTCFullYear() ? undefined : "numeric", timeZone: "UTC" });
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function toast(msg, ms = 4000) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), ms); }
+
+/* ---------- GitHub contents API ---------- */
+function b64decode(b64) { const bin = atob(b64.replace(/\s/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
+function b64encode(text) { const bytes = new TextEncoder().encode(text); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+async function gh(path, opts = {}) {
+  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (TOKEN) headers.Authorization = "Bearer " + TOKEN;
+  return fetch("https://api.github.com" + path, { cache: "no-store", ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+}
+async function getFile(file) {
+  const r = await gh(`/repos/${REG.repo}/contents/${file}?ref=${REG.branch}`);
+  if (r.status === 404) return { text: "", sha: null };
+  if (!r.ok) throw new Error(r.status === 403 ? "GitHub's limit for reading without a token is reached; add your token or try later." : `Couldn't read ${file} (${r.status}).`);
+  const j = await r.json();
+  return { text: b64decode(j.content), sha: j.sha };
+}
+async function putFile(file, text, sha, message) {
+  const r = await gh(`/repos/${REG.repo}/contents/${file}`, { method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, content: b64encode(text), branch: REG.branch, ...(sha ? { sha } : {}) }) });
+  if (!r.ok) {
+    const e = new Error(r.status === 401 ? "The token was refused — it may have expired." : r.status === 403 || r.status === 404 ? "The token can't write to this repository." : `Saving failed (${r.status}).`);
+    e.status = r.status; throw e;
+  }
+}
+// Read, change, write. If something else committed the file in between (the
+// Monday workflow, say), GitHub rejects the stale write; read again and redo
+// the change once rather than overwrite it.
+async function mutate(file, change, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { text, sha } = await getFile(file);
+    const next = change(text);
+    if (next === text) return text;
+    try { await putFile(file, next, sha, message); return next; }
+    catch (e) { if ((e.status === 409 || e.status === 422) && attempt === 0) continue; throw e; }
+  }
+}
+
+/* ---------- formats ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  const body = rows.filter((r) => r.some((x) => x.trim() !== ""));
+  if (!body.length) return { header: [], rows: [] };
+  const header = body[0].map((h) => h.trim());
+  return { header, rows: body.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? "").trim()]))) };
+}
+const csvCell = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const toCSV = (header, rows) => [header.join(","), ...rows.map((r) => header.map((h) => csvCell(r[h])).join(","))].join("\n") + "\n";
+function readRows(input, text) {
+  if (input.kind === "csv_row") return parseCSV(text).rows;
+  return text.trim() ? JSON.parse(text) : [];
+}
+
+/* ---------- staleness ---------- */
+// Returns { level: "ok" | "due" | "none", text, detail }.
+function staleness(input) {
+  const st = STATE[input.id];
+  if (!st || st.error) return { level: "none", text: "unknown", detail: st && st.error };
+  const rule = input.stale || {};
+  if (rule.type === "interval") {
+    const dates = st.rows.map((r) => r[rule.dateField]).filter(Boolean).sort();
+    if (!dates.length) return { level: "due", text: "never logged", detail: "Nothing logged yet." };
+    const last = dates.at(-1), age = daysBetween(last, TODAY), dueOn = addDays(last, rule.days + 1);
+    return age > rule.days
+      ? { level: "due", text: "due", detail: `Last entry covers ${fmtDate(last)} — ${plural(age, "day")} ago.` }
+      : { level: "ok", text: "up to date", detail: `Last entry covers ${fmtDate(last)}. Next due ${fmtDate(dueOn)}.` };
+  }
+  if (rule.type === "unconfirmed") {
+    // A session only counts as overdue after the grace days, but once anything
+    // is overdue the badge counts every passed session the card lists, so the
+    // number matches what's shown below it.
+    const cutoff = addDays(TODAY, -(rule.graceDays || 0));
+    const open = st.rows.filter((r) => r.date <= TODAY && !r.confirmed);
+    const overdue = open.filter((r) => r.date <= cutoff).length;
+    return overdue
+      ? { level: "due", text: `${open.length} to confirm`, detail: `${plural(open.length, "session")} passed without a record.` }
+      : { level: "ok", text: "up to date", detail: open.length ? "Today's session can be confirmed below." : "Every past session is recorded." };
+  }
+  return { level: "none", text: "", detail: "" };
+}
+
+/* ---------- field widgets ---------- */
+function defaultValue(f, input) {
+  if (f.default === "today") return TODAY;
+  if (f.default === "lastMonday") return addDays(mondayOf(TODAY), -7);     // the last complete Mon–Sun week
+  return f.default ?? "";
+}
+function fieldInput(f, input) {
+  const attrs = { name: f.name, id: `${input.id}-${f.name}`, required: f.required || null };
+  if (f.type === "date") Object.assign(attrs, { type: "date", value: defaultValue(f, input) });
+  else if (f.type === "number") Object.assign(attrs, { type: "number", inputmode: f.step && f.step < 1 ? "decimal" : "numeric", min: f.min, max: f.max, step: f.step ?? "any", value: defaultValue(f, input) });
+  else Object.assign(attrs, { type: "text", value: defaultValue(f, input), autocomplete: "off" });
+  if (f.suggestFrom) attrs.list = `${input.id}-${f.name}-list`;
+  const box = el("label", { for: attrs.id }, f.label || f.name, el("input", attrs));
+  if (f.suggestFrom) {
+    const opts = [...new Set((STATE[input.id]?.rows || []).map((r) => r[f.suggestFrom]).filter(Boolean))].reverse();
+    box.append(el("datalist", { id: attrs.list }, opts.map((o) => el("option", { value: o }))));
+  }
+  if (f.hint) box.append(el("small", { text: f.hint }));
+  return box;
+}
+// Turns the form's values into a stored record, applying derived, constant
+// and offset fields. Returns { record } or { error }.
+function collect(fields, form) {
+  const rec = {};
+  for (const f of fields) {
+    if (f.type === "constant") { rec[f.name] = f.value; continue; }
+    if (f.type === "derived") continue;
+    const raw = form.elements[f.name].value.trim();
+    if (!raw) { if (f.required) return { error: `${f.label} is needed.` }; rec[f.name] = null; continue; }
+    if (f.type === "number") {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return { error: `${f.label} isn't a number.` };
+      if (f.min != null && n < f.min || f.max != null && n > f.max) return { error: `${f.label} should be between ${f.min ?? "–"} and ${f.max ?? "–"}.` };
+      rec[f.name] = n + (f.offset || 0);
+    } else if (f.type === "date") {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { error: `${f.label} isn't a date.` };
+      if (f.weekday && weekday(raw) !== f.weekday) return { error: `${f.label}: pick a Monday (${fmtDate(raw)} isn't one).` };
+      rec[f.name] = raw;
+    } else rec[f.name] = raw;
+  }
+  for (const f of fields) if (f.type === "derived") rec[f.name] = addDays(rec[f.from], f.plusDays || 0);
+  return { record: rec };
+}
+const fill = (tpl, rec) => tpl.replace(/\{(\w+)\}/g, (_, k) => (rec[k] == null ? "—" : (/^\d{4}-\d{2}-\d{2}$/.test(rec[k]) ? fmtDate(rec[k]) : rec[k])));
+
+/* ---------- cards per kind ---------- */
+function canWrite() { return !!TOKEN; }
+async function save(input, change, message, form, note) {
+  if (!canWrite()) { note.className = "note err"; note.textContent = "Add your GitHub token first (bottom of the page)."; return false; }
+  const btns = form ? [...form.querySelectorAll("button")] : [];
+  btns.forEach((b) => (b.disabled = true));
+  note.className = "note"; note.textContent = "Saving…";
+  try {
+    const text = await mutate(input.file, change, message);
+    STATE[input.id] = { rows: readRows(input, text), raw: text };
+    render();
+    toast("Saved. The dashboard rebuilds in a minute or two.");
+    return true;
+  } catch (e) { note.className = "note err"; note.textContent = e.message; return false; }
+  finally { btns.forEach((b) => (b.disabled = false)); }
+}
+
+function rowCard(input) {           // csv_row and json_append: one entry, upserted by key
+  const st = STATE[input.id] || { rows: [] };
+  const key = input.key;
+  const sorted = [...st.rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+  const last = sorted.at(-1);
+  const form = el("form", { novalidate: true });
+  const shown = input.fields.filter((f) => f.type !== "constant" && f.type !== "derived");
+  // Pair short fields side by side on wider screens.
+  for (let i = 0; i < shown.length; i += 2) {
+    const pair = shown.slice(i, i + 2).map((f) => fieldInput(f, input));
+    form.append(...(pair.length === 2 && !shown[i].hint && !shown[i + 1].hint ? [el("div", { class: "two" }, pair)] : pair));
+  }
+  const note = el("div", { class: "note" });
+  const warn = () => {        // say so before an existing entry gets replaced
+    const v = form.elements[key]?.value;
+    const hit = st.rows.find((r) => r[key] === v);
+    note.className = hit ? "note warn" : "note";
+    note.textContent = hit && input.summary ? `Replaces the existing entry: ${fill(input.summary, hit)}.` : "";
+  };
+  form.elements[key]?.addEventListener("change", warn);
+  form.append(note, el("button", { class: "btn", type: "submit", text: "Save" }));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const { record, error } = collect(input.fields, form);
+    if (error) { note.className = "note err"; note.textContent = error; return; }
+    const message = `Log: ${input.label} — ${input.summary ? fill(input.summary, record) : record[key]}`;
+    await save(input, (text) => {
+      if (input.kind === "csv_row") {
+        const { header, rows } = parseCSV(text);
+        const cols = header.length ? header : input.columns;
+        const kept = rows.filter((r) => r[key] !== record[key]);
+        kept.push(Object.fromEntries(cols.map((c) => [c, record[c] ?? ""])));
+        kept.sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+        return toCSV(cols, kept);
+      }
+      const arr = text.trim() ? JSON.parse(text) : [];
+      const kept = arr.filter((r) => r[key] !== record[key]);
+      kept.push(record);
+      kept.sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+      return JSON.stringify(kept, null, 2) + "\n";
+    }, message, form, note);
+  });
+  setTimeout(warn);
+  const recent = sorted.slice(-3).reverse();
+  return [
+    recent.length && input.summary ? el("p", { class: "last" }, "Recent: ", recent.map((r) => fill(input.summary, r)).join(" · ")) : null,
+    form,
+  ];
+}
+
+function scheduleCard(input) {      // schedule_confirm: settle past sessions, add new ones
+  const st = STATE[input.id] || { rows: [] };
+  const pending = st.rows.map((r, i) => ({ r, i })).filter(({ r }) => r.date <= TODAY && !r.confirmed).sort((a, b) => a.r.date.localeCompare(b.r.date));
+  const choice = new Map(pending.map(({ i, r }) => [i, r.attended === false ? "missed" : "attended"]));
+  const out = [];
+  if (pending.length) {
+    const list = el("div", { class: "sessions" });
+    for (const { r, i } of pending) {
+      const seg = el("div", { class: "seg", role: "group", "aria-label": `Session ${r.date}` });
+      const bA = el("button", { type: "button", text: "Attended" }), bM = el("button", { type: "button", text: "Missed" });
+      const paint = () => { bA.className = choice.get(i) === "attended" ? "on" : ""; bM.className = choice.get(i) === "missed" ? "on miss" : ""; };
+      bA.addEventListener("click", () => { choice.set(i, "attended"); paint(); });
+      bM.addEventListener("click", () => { choice.set(i, "missed"); paint(); });
+      paint(); seg.append(bA, bM);
+      list.append(el("div", { class: "sess" }, el("div", {}, el("div", { class: "d", text: `${fmtDate(r.date)} · ${r.hours ?? "?"} h` }), el("div", { class: "c", text: r.course || "" })), seg));
+    }
+    const note = el("div", { class: "note" });
+    const form = el("form", { novalidate: true }, list, note, el("button", { class: "btn", type: "submit", text: `Save ${plural(pending.length, "session")}` }));
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const picks = pending.map(({ r, i }) => ({ date: r.date, course: r.course, miss: choice.get(i) === "missed" }));
+      const nMiss = picks.filter((p) => p.miss).length;
+      await save(input, (text) => {
+        const arr = JSON.parse(text);
+        for (const p of picks) {
+          const r = arr.find((x) => x.date === p.date && x.course === p.course && !x.confirmed);
+          if (!r) continue;
+          r.confirmed = true;
+          if (p.miss) r.attended = false; else delete r.attended;
+        }
+        return JSON.stringify(arr, null, 2) + "\n";
+      }, `Log: ${input.label} — ${plural(picks.length, "session")} confirmed${nMiss ? `, ${nMiss} missed` : ""}`, form, note);
+    });
+    out.push(form);
+  } else {
+    out.push(el("p", { class: "last", text: "No past sessions waiting." }));
+  }
+  // Adding an unscheduled session (a one-off private lesson, a new course).
+  const addForm = el("form", { novalidate: true });
+  const fields = input.addFields;
+  addForm.append(el("div", { class: "two" }, fieldInput(fields[0], input), fieldInput(fields[1], input)), fieldInput(fields[2], input));
+  const addNote = el("div", { class: "note" });
+  addForm.append(addNote, el("button", { class: "btn ghost", type: "submit", text: "Add session" }));
+  addForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const { record, error } = collect(fields, addForm);
+    if (error) { addNote.className = "note err"; addNote.textContent = error; return; }
+    record.source = "log page";
+    if (record.date <= TODAY) record.confirmed = true;
+    await save(input, (text) => {
+      const arr = text.trim() ? JSON.parse(text) : [];
+      arr.push(record);
+      arr.sort((a, b) => a.date.localeCompare(b.date) || String(a.course).localeCompare(String(b.course)));
+      return JSON.stringify(arr, null, 2) + "\n";
+    }, `Log: ${input.label} — ${record.date}, ${record.hours} h, ${record.course}`, addForm, addNote);
+  });
+  out.push(el("details", { style: "margin-top:12px" }, el("summary", { text: "Add a session that isn't booked" }), addForm));
+  return out;
+}
+
+/* ---------- page ---------- */
+function render() {
+  const summary = $("#summary"); summary.innerHTML = "";
+  const topics = $("#topics"); topics.innerHTML = "";
+  const due = [];
+  for (const topic of REG.topics) {
+    topics.append(el("h2", {}, topic.label, topic.link ? el("a", { href: topic.link, text: "dashboard →" }) : null));
+    for (const input of topic.inputs) {
+      const s = staleness(input);
+      if (s.level === "due") due.push({ input, s });
+      const card = el("div", { class: "card", id: input.id },
+        el("div", { class: "head" }, el("h3", { text: input.label }), el("span", { class: `badge ${s.level}`, text: s.text })),
+        input.help ? el("p", { class: "help", text: input.help }) : null,
+        s.detail ? el("p", { class: "last", text: s.detail }) : null);
+      if (STATE[input.id]?.error) { topics.append(card); continue; }
+      card.append(...[input.kind === "schedule_confirm" ? scheduleCard(input) : rowCard(input)].flat().filter(Boolean));
+      topics.append(card);
+    }
+  }
+  if (!due.length) summary.append(el("div", { class: "ok-all", text: "Everything is up to date." }));
+  else {
+    summary.append(el("div", { class: "muted", text: `${plural(due.length, "thing")} to update:` }));
+    for (const { input, s } of due) summary.append(el("a", { class: "row", href: `#${input.id}` }, el("span", { class: "t", text: input.label }), el("span", { class: "badge due", text: s.text })));
+  }
+}
+
+function renderToken() {
+  const body = $("#tokenBody"); body.innerHTML = "";
+  const conn = $("#conn"); conn.innerHTML = "";
+  if (TOKEN) {
+    $("#tokenSummary").textContent = "GitHub token: saved in this browser";
+    conn.append(LOGIN ? `Signed in as ${LOGIN}` : "Token saved", " · ", el("button", { type: "button", text: "change", onclick: () => ($("#tokenDetails").open = true) }));
+    body.append(el("p", { class: "muted", text: "Saved only in this browser on this device. Remove it here if the device is shared or the token is replaced." }),
+      el("button", { class: "btn ghost", type: "button", text: "Remove token", onclick: () => { try { localStorage.removeItem(LS_KEY); } catch (e) {} TOKEN = LOGIN = null; renderToken(); render(); } }));
+    return;
+  }
+  $("#tokenSummary").textContent = "GitHub token: needed to save";
+  $("#tokenDetails").open = true;
+  conn.textContent = "Read-only — add a token to save";
+  body.append(
+    el("ol", {},
+      el("li", {}, "Open ", el("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener", text: "GitHub → new fine-grained token" }), "."),
+      el("li", {}, "Repository access: ", el("b", { text: "Only select repositories" }), " → ", el("code", { text: REG.repo.split("/")[1] }), "."),
+      el("li", {}, "Permissions → Repository → ", el("b", { text: "Contents: Read and write" }), ". Nothing else."),
+      el("li", {}, "Pick an expiry, generate, and paste it below.")),
+    el("p", { class: "muted", text: "The token stays in this browser only. Anyone holding it could edit this one repository, nothing else." }));
+  const form = el("form", { novalidate: true });
+  const inp = el("input", { type: "password", name: "token", autocomplete: "off", placeholder: "github_pat_…" });
+  const note = el("div", { class: "note" });
+  form.append(el("label", {}, "Token", inp), note, el("button", { class: "btn", type: "submit", text: "Save token" }));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const t = inp.value.trim(); if (!t) return;
+    note.className = "note"; note.textContent = "Checking…";
+    TOKEN = t;
+    const [u, r] = await Promise.all([gh("/user"), gh(`/repos/${REG.repo}`)]);
+    if (!u.ok || !r.ok) { TOKEN = null; note.className = "note err"; note.textContent = u.status === 401 ? "GitHub refused that token." : "That token can't see the repository."; return; }
+    LOGIN = (await u.json()).login;
+    try { localStorage.setItem(LS_KEY, t); } catch (e) { note.className = "note warn"; note.textContent = "This browser won't keep it after you close the page."; }
+    renderToken(); await loadAll(); toast("Token saved.");
+  });
+  body.append(form);
+}
+
+async function loadAll() {
+  await Promise.all(REG.topics.flatMap((t) => t.inputs).map(async (input) => {
+    try { const { text } = await getFile(input.file); STATE[input.id] = { rows: readRows(input, text), raw: text }; }
+    catch (e) { STATE[input.id] = { rows: [], error: e.message }; }
+  }));
+  render();
+}
+
+(async function init() {
+  try { TOKEN = localStorage.getItem(LS_KEY); } catch (e) {}
+  try { REG = await (await fetch("registry.json", { cache: "no-store" })).json(); }
+  catch (e) { $("#summary").textContent = "Couldn't load registry.json."; return; }
+  if (TOKEN) { const u = await gh("/user"); if (u.ok) LOGIN = (await u.json()).login; else if (u.status === 401) { TOKEN = null; try { localStorage.removeItem(LS_KEY); } catch (e) {} toast("The saved token was refused — it may have expired.", 6000); } }
+  renderToken();
+  await loadAll();
+})();
+</script>
+</body>
+</html>

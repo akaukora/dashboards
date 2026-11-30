@@ -55,6 +55,25 @@ every build rather than written into the data file, a stand-in disappears by
 itself the moment `parse_duolingo.py` picks up the real email for that week —
 there's nothing to clean up manually.
 
+`data/worddive_weekly.csv` holds WordDive study time, which has no emails to
+parse. One row per period, usually a Monday-to-Sunday week, copied from
+WordDive's study report (Opiskeluraportti → Edellinen viikko):
+
+```
+start,end,minutes
+2026-11-23,2026-11-29,78
+```
+
+WordDive weeks don't line up with Duolingo's Saturday-start weeks, so each
+row's minutes are spread evenly over its days on the dashboard, which makes
+the weekly split approximate (shown with `≈`).
+
+The easiest way to add rows here, to `score_history.json` and to settle
+classroom sessions in `offline_sessions.json` is the log page at
+[`/log/`](../log/), which commits them for you; editing the files directly in
+GitHub works just as well. Either way the workflow below runs on the commit and
+rebuilds the dashboard within a minute or two.
+
 Note the two sources use different weekly grids (a league week ends about
 three days off from a report week), which is why league scores are never
 blended into a week that already has an email, and why they're labelled as

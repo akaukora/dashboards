@@ -1,0 +1,134 @@
+{
+  "repo": "akaukora/dashboards",
+  "branch": "main",
+  "topics": [
+    {
+      "id": "french",
+      "label": "French studies",
+      "link": "../duolingo/",
+      "inputs": [
+        {
+          "id": "worddive",
+          "label": "WordDive week",
+          "help": "WordDive → Opiskeluraportti → Edellinen viikko: the week's total minutes.",
+          "kind": "csv_row",
+          "file": "duolingo/data/worddive_weekly.csv",
+          "columns": [
+            "start",
+            "end",
+            "minutes"
+          ],
+          "key": "start",
+          "fields": [
+            {
+              "name": "start",
+              "label": "Week starting (Monday)",
+              "type": "date",
+              "default": "lastMonday",
+              "weekday": 1
+            },
+            {
+              "name": "end",
+              "type": "derived",
+              "from": "start",
+              "plusDays": 6
+            },
+            {
+              "name": "minutes",
+              "label": "Minutes",
+              "type": "number",
+              "min": 0,
+              "step": 1,
+              "required": true
+            }
+          ],
+          "summary": "{start} – {end}: {minutes} min",
+          "stale": {
+            "type": "interval",
+            "dateField": "end",
+            "days": 9
+          }
+        },
+        {
+          "id": "score",
+          "label": "Duolingo Score",
+          "help": "From duome.eu/akaukora (press its refresh first), or the Duolingo app.",
+          "kind": "json_append",
+          "file": "duolingo/data/score_history.json",
+          "key": "date",
+          "fields": [
+            {
+              "name": "date",
+              "label": "Date",
+              "type": "date",
+              "default": "today"
+            },
+            {
+              "name": "score",
+              "label": "Score",
+              "type": "number",
+              "min": 0,
+              "max": 129,
+              "step": 1,
+              "required": true
+            },
+            {
+              "name": "unit",
+              "label": "Unit, as duome shows it",
+              "type": "number",
+              "min": 1,
+              "step": 1,
+              "offset": -1,
+              "hint": "Optional. Saved 0-based, so duome's 540 is stored as 539."
+            },
+            {
+              "name": "source",
+              "type": "constant",
+              "value": "duome.eu/akaukora"
+            }
+          ],
+          "summary": "{date}: Score {score}",
+          "stale": {
+            "type": "interval",
+            "dateField": "date",
+            "days": 45
+          }
+        },
+        {
+          "id": "classroom",
+          "label": "Classroom sessions",
+          "help": "Booked sessions that have passed. Mark each one attended or missed.",
+          "kind": "schedule_confirm",
+          "file": "duolingo/data/offline_sessions.json",
+          "addFields": [
+            {
+              "name": "date",
+              "label": "Date",
+              "type": "date",
+              "default": "today"
+            },
+            {
+              "name": "hours",
+              "label": "Hours",
+              "type": "number",
+              "min": 0,
+              "step": 0.25,
+              "required": true
+            },
+            {
+              "name": "course",
+              "label": "Course",
+              "type": "text",
+              "required": true,
+              "suggestFrom": "course"
+            }
+          ],
+          "stale": {
+            "type": "unconfirmed",
+            "graceDays": 1
+          }
+        }
+      ]
+    }
+  ]
+}
