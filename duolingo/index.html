@@ -22,6 +22,7 @@
   --accent-amber: #B8752E;
   --accent-estimate: #748DA3;
   --accent-class: #004722;
+  --accent-wd: #1F8A8A;
   --shadow: 0 1px 2px rgba(28,36,32,0.04), 0 4px 16px rgba(28,36,32,0.05);
 }
 
@@ -41,8 +42,8 @@
     --accent-pink-soft: #3A2536;
     --accent-amber: #B8752E;
     --accent-estimate: #6FA3D6;
-  --accent-class: #6FDC9C;
     --accent-class: #6FDC9C;
+    --accent-wd: #4CC3C3;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
   }
 }
@@ -61,6 +62,8 @@
   --accent-pink-soft: #3A2536;
   --accent-amber: #B8752E;
   --accent-estimate: #6FA3D6;
+  --accent-class: #6FDC9C;
+  --accent-wd: #4CC3C3;
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
 }
 
@@ -116,7 +119,7 @@ h1 {
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px;
   margin-bottom: 24px;
 }
@@ -220,6 +223,7 @@ h1 {
 }
 .swatch-none { background: var(--ink-muted); opacity: 0.35; }
 .swatch-class { background: var(--accent-class); }
+.swatch-wd { background: var(--accent-wd); }
 
 .tag-modeled {
   font-family: "Work Sans", sans-serif;
@@ -395,6 +399,7 @@ footer a { color: inherit; }
             <span class="legend-item"><span class="swatch swatch-solid" id="swatchSolid"></span>from report email</span>
             <span class="legend-item"><span class="swatch swatch-est"></span>estimated from league score</span>
             <span class="legend-item"><span class="swatch swatch-none"></span>no data</span>
+            <span class="legend-item"><span class="swatch swatch-wd"></span>WordDive</span>
             <span class="legend-item"><span class="swatch swatch-class"></span>classroom course</span>
           </div>
         </div>
@@ -430,10 +435,10 @@ footer a { color: inherit; }
           <tr>
             <th data-key="week_start">Week</th>
             <th data-key="minutes">Duolingo</th>
+            <th data-key="wd_minutes">WordDive</th>
             <th data-key="class_minutes">Classroom</th>
             <th data-key="xp">XP</th>
             <th data-key="lessons">Lessons</th>
-            <th data-key="xp_per_min">XP / min</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -445,7 +450,10 @@ footer a { color: inherit; }
     <strong>Sources.</strong> Duolingo weekly progress emails — time, XP and lessons per week.
     Duolingo league scores from the account data export — <span class="swatch swatch-est"
     style="vertical-align:-1px"></span> hatched bars are weeks with no email, where time is estimated
-    from the XP the league recorded. Institut français course records —
+    from the XP the league recorded. WordDive study report —
+    <span class="swatch swatch-wd" style="vertical-align:-1px"></span> minutes logged by hand,
+    spread evenly over the days of each logged week, so a week's split across
+    the Saturday-start weeks here is approximate. Institut français course records —
     <span class="swatch swatch-class" style="vertical-align:-1px"></span> classroom hours, stacked on
     the weekly time rather than mixed into it. Score and unit readings from the Duolingo app and
     duome.eu/akaukora.
@@ -462,8 +470,27 @@ const DATA = [{"week_start": "2024-08-03", "week_end": "2024-08-09", "minutes": 
 // obviously knows nothing about. Kept as its own source and never folded into
 // the reported minutes -- a session whose length isn't known yet carries
 // hours: null and counts as attendance without contributing time.
-const OFFLINE = [{"date": "2024-10-23", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page"}, {"date": "2024-10-30", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page"}, {"date": "2024-11-05", "hours": 1.0, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-11-06", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page"}, {"date": "2024-11-08", "hours": 1.0, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-11-13", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page"}, {"date": "2024-11-18", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-11-20", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page"}, {"date": "2024-11-25", "hours": 1.0, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-11-27", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page"}, {"date": "2024-11-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-12-02", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-12-04", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page"}, {"date": "2024-12-05", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2024-12-11", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page"}, {"date": "2025-01-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-01-20", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-01-24", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-01-27", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-02-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-02-07", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-02-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-02-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-02-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-02-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-03-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false}, {"date": "2025-03-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-03-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-03-17", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-03-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-03-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-03-31", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false}, {"date": "2025-04-07", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-04-11", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-04-14", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-04-28", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false}, {"date": "2025-05-05", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-05-06", "hours": 1.0, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-05-12", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page"}, {"date": "2025-05-23", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2025-06-03", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda"}, {"date": "2026-08-24", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-08-31", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false}, {"date": "2026-09-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-09-14", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false}, {"date": "2026-09-21", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-09-28", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-10-05", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-10-19", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-10-26", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-11-02", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-11-09", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-11-16", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-11-23", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-11-30", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}, {"date": "2026-12-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}];
-const BUILT_AT = "2026-11-30T08:15:47Z";
+const OFFLINE = [{"date": "2024-10-23", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-10-30", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-05", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-06", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-08", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-13", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-18", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-20", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-25", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-27", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-02", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-04", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-12-05", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-11", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-20", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-24", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-27", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-07", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-03-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-17", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-31", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-04-07", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-11", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-04-14", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-28", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-05-05", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-06", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-05-12", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-23", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-06-03", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2026-08-24", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-08-31", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-14", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-21", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-28", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-05", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-19", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-26", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-02", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-09", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-16", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-23", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-30", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-12-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule"}];
+const BUILT_AT = "2026-11-30T13:43:35Z";
+// WordDive study time, logged by hand from its study report, one row per
+// period (normally a Monday-to-Sunday week; a single day or any other range
+// also works). WordDive weeks don't line up with Duolingo's Saturday report
+// weeks, so each row's minutes are spread evenly over its days and every day
+// lands in whichever week, month or year contains it. That even spread is an
+// approximation -- it's why the table marks these figures with "≈".
+const WORDDIVE = [{"start": "2026-11-22", "end": "2026-11-22", "minutes": 6.0}, {"start": "2026-11-23", "end": "2026-11-29", "minutes": 78.0}];
+const WD_DAYS = [];
+(WORDDIVE || []).forEach(r => {
+  const a = new Date(r.start + 'T00:00:00Z'), b = new Date(r.end + 'T00:00:00Z');
+  const n = Math.round((b - a) / 86400000) + 1;
+  if (!(n > 0) || typeof r.minutes !== 'number') return;
+  for (let i = 0; i < n; i++) {
+    const d = new Date(a); d.setUTCDate(d.getUTCDate() + i);
+    WD_DAYS.push({ date: d.toISOString().slice(0, 10), minutes: r.minutes / n });
+  }
+});
+const wdMinutesTotal = WD_DAYS.reduce((t, d) => t + d.minutes, 0);
+const wdWeeksLogged = (WORDDIVE || []).length;
 
 // A session the course record marks as an absence is kept in the data file
 // (so the record stays faithful) but contributes neither time nor attendance.
@@ -546,10 +573,10 @@ const estMinutes = rows.filter(r => r.estimated && metricValue(r, 'minutes') !==
 const kpis = [
   { label: 'Weeks tracked', value: fmt(rows.length),
     sub: `${fmt(fullWeeks.length)} reported · ${fmt(estWeeks.length)} estimated` },
-  { label: 'Total time', value: fmtDuration(totalMinutes),
+  { label: 'Duolingo time', value: fmtDuration(totalMinutes),
     sub: estMinutes ? `incl. ~${fmtDuration(estMinutes)} estimated` : `across ${fmt(minuteWeeks.length)} weeks`,
     cls: 'accent' },
-  { label: 'Avg per week', value: fmtDuration(avgMinutes), sub: 'time spent learning', cls: 'accent' },
+  { label: 'Avg per week', value: fmtDuration(avgMinutes), sub: 'on Duolingo', cls: 'accent' },
   { label: 'Total XP', value: fmt(totalXp),
     sub: `avg ${fmt(Math.round(totalXp / xpWeeks.length))} / week` + (estWeeks.length ? ` · ${estWeeks.length} est.` : ''),
     cls: 'pink' },
@@ -563,6 +590,13 @@ if (classMinutes > 0 || classSessions > 0) {
     sub: `${fmt(classSessions)} session${classSessions === 1 ? '' : 's'} attended` +
          (classUnknown ? ` · ${classUnknown} of unknown length` : '') +
          (PLANNED.length ? ` · ${PLANNED.length} more booked (${fmtDuration(plannedMinutes)})` : ''),
+  });
+}
+if (wdWeeksLogged) {
+  const at = kpis.findIndex(k => k.label === 'Classroom time');
+  kpis.splice(at < 0 ? 3 : at, 0, {
+    label: 'WordDive time', value: fmtDuration(Math.round(wdMinutesTotal)),
+    sub: `logged since ${WORDDIVE[0].start}`,
   });
 }
 for (const k of kpis) {
@@ -703,6 +737,16 @@ for (const key of offlineByWeek.keys()) {
   const d = new Date(key + 'T00:00:00Z');
   if (d > lastWeek) lastWeek = d;
 }
+const wdByWeek = new Map();
+WD_DAYS.forEach(d => {
+  const key = gridWeekStart(d.date);
+  if (!key) return;
+  wdByWeek.set(key, (wdByWeek.get(key) || 0) + d.minutes);
+});
+for (const key of wdByWeek.keys()) {
+  const d = new Date(key + 'T00:00:00Z');
+  if (d > lastWeek) lastWeek = d;
+}
 function offlineFor(key) {
   const b = offlineByWeek.get(key);
   return b
@@ -719,6 +763,7 @@ for (let d = new Date(firstWeek); d <= lastWeek; d = addDays(d, 7)) {
     label: key,
     weekEnd: r ? r.week_end : isoDate(addDays(d, 6)),
     ...offlineFor(key),
+    wdMinutes: wdByWeek.get(key) || 0,
     minutes: metricValue(r, 'minutes'),
     xp: metricValue(r, 'xp'),
     lessons: metricValue(r, 'lessons'),
@@ -823,7 +868,11 @@ function offlineInPeriod(prefix) {
   };
 }
 
-function bucket(label, weeksIn, offline) {
+function wdInPeriod(prefix) {
+  return WD_DAYS.filter(d => d.date.startsWith(prefix)).reduce((t, d) => t + d.minutes, 0);
+}
+
+function bucket(label, weeksIn, offline, wd) {
   const sumKnown = (m) => {
     const vals = weeksIn.map(r => metricValue(r, m)).filter(v => v !== null);
     return vals.length ? { total: vals.reduce((s, v) => s + v, 0), n: vals.length } : { total: null, n: 0 };
@@ -835,10 +884,11 @@ function bucket(label, weeksIn, offline) {
   return {
     label,
     ...(offline || { offlineMinutes: 0, offlineSessions: 0, offlineUnknown: 0, offlineCourses: [] }),
+    wdMinutes: wd || 0,
     minutes: mins.total, xp: xp.total, lessons: less.total,
     score: scores.length ? Math.max(...scores) : null,
     minutesWeeks: mins.n, xpWeeks: xp.n, lessonsWeeks: less.n,
-    hasData: weeksIn.length > 0 || !!(offline && offline.offlineSessions),
+    hasData: weeksIn.length > 0 || !!(offline && offline.offlineSessions) || (wd || 0) > 0,
     weekCount: weeksIn.length,
     estCount: weeksIn.filter(r => isEstimated(r, 'xp')).length,
     estimated: weeksIn.length > 0 && weeksIn.every(r => isEstimated(r, 'xp')),
@@ -851,7 +901,7 @@ function aggregateMonthly() {
   const end = new Date(Date.UTC(lastWeek.getUTCFullYear(), lastWeek.getUTCMonth(), 1));
   while (cursor <= end) {
     const key = monthKey(isoDate(cursor));
-    out.push(bucket(key, rows.filter(r => monthKey(r.week_start) === key), offlineInPeriod(key)));
+    out.push(bucket(key, rows.filter(r => monthKey(r.week_start) === key), offlineInPeriod(key), wdInPeriod(key)));
     cursor = addMonths(cursor, 1);
   }
   return out;
@@ -860,7 +910,8 @@ function aggregateMonthly() {
 function aggregateAnnual() {
   const out = [];
   for (let y = firstWeek.getUTCFullYear(); y <= lastWeek.getUTCFullYear(); y++) {
-    out.push(bucket(String(y), rows.filter(r => r.week_start.slice(0, 4) === String(y))));
+    out.push(bucket(String(y), rows.filter(r => r.week_start.slice(0, 4) === String(y)),
+                    offlineInPeriod(String(y)), wdInPeriod(String(y))));
   }
   return out;
 }
@@ -931,6 +982,7 @@ function buildBarChart() {
   const mutedColor = cssVar('--ink-muted') || '#8B948E';
   const estColor = cssVar('--accent-estimate') || '#748DA3';
   const classColor = cssVar('--accent-class') || '#004722';
+  const wdColor = cssVar('--accent-wd') || '#1F8A8A';
 
   const isLevel = !!meta.isLevel;
   const periodWord = currentPeriod === 'weekly' ? 'week' : currentPeriod === 'monthly' ? 'month' : 'year';
@@ -951,12 +1003,14 @@ function buildBarChart() {
   const anyEst = !isLevel && items.some(d => d[currentMetric] !== null && d.estimated);
   const anyNone = !isLevel && items.some(d => d[currentMetric] === null);
   const anyClass = currentMetric === 'minutes' && items.some(d => (d.offlineMinutes || 0) > 0);
+  const anyWd = currentMetric === 'minutes' && items.some(d => (d.wdMinutes || 0) > 0);
   const legend = document.getElementById('chartLegend');
-  legend.hidden = !(anyEst || anyNone || anyClass);
+  legend.hidden = !(anyEst || anyNone || anyClass || anyWd);
   document.getElementById('swatchSolid').style.background = color;
   legend.querySelectorAll('.legend-item')[1].hidden = !anyEst;
   legend.querySelectorAll('.legend-item')[2].hidden = !anyNone;
-  legend.querySelectorAll('.legend-item')[3].hidden = !anyClass;
+  legend.querySelectorAll('.legend-item')[3].hidden = !anyWd;
+  legend.querySelectorAll('.legend-item')[4].hidden = !anyClass;
 
   const n = items.length;
   const isNarrow = window.matchMedia('(max-width: 720px)').matches;
@@ -978,7 +1032,8 @@ function buildBarChart() {
   // Classroom time stacks on top of Duolingo time, so the axis has to leave
   // room for the whole column, not just its Duolingo part.
   const showClass = currentMetric === 'minutes';
-  const stackTop = (d) => (d.minutes === null ? 0 : d.minutes) + (showClass ? (d.offlineMinutes || 0) : 0);
+  const stackTop = (d) => (d.minutes === null ? 0 : d.minutes) +
+    (showClass ? (d.wdMinutes || 0) + (d.offlineMinutes || 0) : 0);
   const maxVal = isLevel ? 129
     : (Math.max(...items.map(d => showClass ? stackTop(d)
         : (d[currentMetric] === null ? 0 : d[currentMetric]))) * 1.12 || 1);
@@ -1162,12 +1217,26 @@ function buildBarChart() {
       // Classroom hours sit on top of the same column: same quantity (time
       // spent on French), different source, so stacking is honest where a
       // separate series next to it would imply they compete.
+      // WordDive sits between the two: app-measured like Duolingo, but logged
+      // by hand and spread over days, so it gets its own band.
+      const wm = showClass ? (d.wdMinutes || 0) : 0;
+      if (wm > 0) {
+        const wrect = document.createElementNS(svgNS, "rect");
+        wrect.setAttribute("x", bx);
+        wrect.setAttribute("y", y(val + wm));
+        wrect.setAttribute("width", barW);
+        wrect.setAttribute("height", Math.max((wm / maxVal) * plotH, 1.5));
+        wrect.setAttribute("rx", Math.min(3, barW / 2));
+        wrect.setAttribute("fill", wdColor);
+        wrect.setAttribute("class", "bar has-data worddive");
+        svg.appendChild(wrect);
+      }
       const om = showClass ? (d.offlineMinutes || 0) : 0;
       if (om > 0) {
         const oh = (om / maxVal) * plotH;
         const orect = document.createElementNS(svgNS, "rect");
         orect.setAttribute("x", bx);
-        orect.setAttribute("y", y(val + om));
+        orect.setAttribute("y", y(val + wm + om));
         orect.setAttribute("width", barW);
         orect.setAttribute("height", Math.max(oh, 1.5));
         orect.setAttribute("rx", Math.min(3, barW / 2));
@@ -1254,6 +1323,21 @@ function buildBarChart() {
       // Classroom time gets its own row rather than being folded into the
       // Duolingo figure -- one is measured by the app, the other is a course
       // timetable, and the difference matters when reading the bar.
+      if (showClass && (d.wdMinutes || 0) > 0) {
+        const row = document.createElement('div');
+        row.className = 't-row';
+        const key = document.createElement('span');
+        key.className = 't-key';
+        key.style.background = wdColor;
+        const val = document.createElement('span');
+        val.className = 't-val';
+        val.textContent = '≈ ' + fmtDuration(Math.round(d.wdMinutes));
+        const name = document.createElement('span');
+        name.className = 't-name';
+        name.textContent = '· WordDive';
+        row.appendChild(key); row.appendChild(val); row.appendChild(name);
+        tooltip.appendChild(row);
+      }
       if (showClass && (d.offlineSessions || 0) > 0) {
         const row = document.createElement('div');
         row.className = 't-row';
@@ -1443,6 +1527,7 @@ const tableRows = weeklyFull.map(w => ({
   estimated: w.estimated,
   hasData: w.hasData,
   class_minutes: w.offlineSessions ? w.offlineMinutes : -1,
+  wd_minutes: w.wdMinutes > 0 ? w.wdMinutes : -1,
   class_sessions: w.offlineSessions,
   // Sort keys: unknown values sort as -1 so they group together rather than
   // being treated as zero-value weeks.
@@ -1466,6 +1551,7 @@ rows.filter(r => !gridKeys.has(r.week_start)).forEach(r => {
     week_start: r.week_start, week_end: r.week_end,
     estimated: !!r.estimated, hasData: true, offGrid: true,
     class_minutes: off.offlineSessions ? off.offlineMinutes : -1,
+    wd_minutes: wdByWeek.get(r.week_start) || -1,
     class_sessions: off.offlineSessions,
     minutes: mins === null ? -1 : mins,
     xp: xp === null ? -1 : xp,
@@ -1497,12 +1583,12 @@ function renderTable() {
     const cells = [
       `${r.week_start} – ${r.week_end}`,
       r.minutes < 0 ? '—' : (r.estimated ? '≈ ' : '') + fmtDuration(r.minutes),
+      r.wd_minutes < 0 ? '—' : '≈ ' + fmtDuration(Math.round(r.wd_minutes)),
       r.class_minutes < 0 ? '—'
         : (r.class_minutes > 0 ? fmtDuration(r.class_minutes) : '')
           + ` (${r.class_sessions})`,
       r.xp < 0 ? '—' : (r.estimated ? '≈ ' : '') + fmt(r.xp),
       r.lessons < 0 ? '—' : fmt(r.lessons),
-      r.xp_per_min < 0 ? '—' : r.xp_per_min.toFixed(1),
     ];
     cells.forEach((c, idx) => {
       const td = document.createElement('td');
