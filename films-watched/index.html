@@ -305,7 +305,7 @@ footer details { display: inline; } footer summary { display: inline; cursor: po
 
   <section class="grid">
     <div class="card">
-      <div class="head"><h2>Films per year</h2><div class="seg" id="yearsMode"><button type="button" data-m="columns">Columns</button><button type="button" data-m="lines">Lines</button></div></div>
+      <div class="head"><h2 id="yearsHead">Films per year</h2><div class="seg" id="yearsMode"><button type="button" data-m="columns">Columns</button><button type="button" data-m="lines">Lines</button><button type="button" data-m="months">Months</button></div></div>
       <div class="note" id="noteYears"></div>
       <div class="chart clickable"><canvas id="cYears"></canvas></div>
     </div>
@@ -479,7 +479,7 @@ function toFilms(rows) {
 
 /* ---------- state ---------- */
 let ALL = [], YEARS = [], charts = {}, sortKey = "date", sortAsc = false, listFilms = [];
-let yearsMode = "columns"; try { yearsMode = localStorage.getItem("yearsMode") === "lines" ? "lines" : "columns"; } catch (e) {}
+let yearsMode = "columns"; try { const m = localStorage.getItem("yearsMode"); yearsMode = m === "lines" || m === "months" ? m : "columns"; } catch (e) {}
 let heatMode = "months"; try { heatMode = ["months", "wkyear", "wkmonth"].includes(localStorage.getItem("heatMode")) ? localStorage.getItem("heatMode") : "months"; } catch (e) {}
 let svcMode = "mekko"; try { svcMode = localStorage.getItem("svcMode") === "bars" ? "bars" : "mekko"; } catch (e) {}   // mekko by default; bars if chosen
 let watchMode = "posters"; try { watchMode = localStorage.getItem("watchMode") === "list" ? "list" : "posters"; } catch (e) {}   // recent watches: the latest posters, or every rated film as a list
@@ -699,7 +699,35 @@ function render() {
   const perYear = years.map((y) => noYear.filter((f) => f.date && f.date.getFullYear() === y).length);
   const focusYear = F.year != null ? F.year : cy;
   document.querySelectorAll("#yearsMode button").forEach((b) => b.classList.toggle("active", b.dataset.m === yearsMode));
-  if (yearsMode === "columns") {
+  $("#yearsHead").textContent = yearsMode === "months" ? "Films per month" : "Films per year";
+  if (yearsMode === "months") {
+    /* One bar per calendar month, first watched month to this one. Filtered by
+       everything but time, so the shape stays put while the year/month filter
+       highlights its bars instead of removing the rest -- same rule as the
+       yearly columns. */
+    if (charts.cYears && charts.cYears.config.type !== "bar") { charts.cYears.destroy(); delete charts.cYears; }
+    const noTime = filtered("year", "month");
+    const first = ALL.find((f) => f.date)?.date;
+    const slots = [];
+    if (first) for (let y = first.getFullYear(), m = first.getMonth(); y < cy || (y === cy && m <= now.getMonth()); m === 11 ? (y++, m = 0) : m++) slots.push([y, m]);
+    const counts = {};
+    for (const f of noTime) if (f.date) { const k = f.date.getFullYear() * 12 + f.date.getMonth(); counts[k] = (counts[k] || 0) + 1; }
+    const perMonth = slots.map(([y, m]) => counts[y * 12 + m] || 0);
+    const on = ([y, m]) => (F.year == null || F.year === y) && (F.month == null || F.month === m);
+    upsert("cYears", {
+      type: "bar",
+      data: { labels: slots.map(([y, m]) => MONTHS[m] + " " + y), datasets: [barBase({ data: perMonth, backgroundColor: slots.map((s) => on(s) ? css("--green-mark") : dim), borderRadius: 2, categoryPercentage: 0.9, barPercentage: 0.9 })] },
+      // 95-odd bars are a few pixels wide, so hit-testing the bar itself makes
+      // them near-impossible to tap on a phone; any point in a month's column counts.
+      options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        onClick: (e, els) => { if (!els.length) return; const [y, m] = slots[els[0].index]; if (F.year === y && F.month === m) F.month = null; else { F.year = y; F.month = m; } syncHash(); paintChips(); render(); },
+        scales: { x: { ...AXIS, grid: { display: false }, ticks: { ...AXIS.ticks, maxRotation: 0, autoSkip: false,
+                    callback: (v, i) => slots[i] && slots[i][1] === 0 ? String(slots[i][0]) : null } },   // the year at each January
+                  y: { ...AXIS, beginAtZero: true, ticks: { ...AXIS.ticks, precision: 0 } } },
+        plugins: { tooltip: { callbacks: { title: (c) => c[0].label, label: (c) => `${c.parsed.y} film${c.parsed.y === 1 ? "" : "s"}` } } } },
+    });
+    $("#noteYears").textContent = `${MONTHS[now.getMonth()]} ${cy} is month-to-date. Click a bar to filter to that month; click again to clear.`;
+  } else if (yearsMode === "columns") {
     if (charts.cYears && charts.cYears.config.type !== "bar") { charts.cYears.destroy(); delete charts.cYears; }
     upsert("cYears", {
       type: "bar",
