@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-11-30T16:53:25+00:00",
+  "generated_at": "2026-12-01T07:42:55+00:00",
   "venues": {
     "polymarket": {
       "ok": true,
       "error": null,
       "cash": null,
-      "reported_open_value": 0.0385,
+      "reported_open_value": 0.0,
       "yield_earned": 0.3414,
-      "open_value": 0.04,
-      "open_positions": 1,
-      "unrealized_pnl": -49.96,
-      "realized_pnl": 130.53,
-      "total_pnl": 80.57,
-      "settled_markets": 26,
-      "win_rate": 80.8,
+      "open_value": 0,
+      "open_positions": 0,
+      "unrealized_pnl": 0,
+      "realized_pnl": 79.83,
+      "total_pnl": 79.83,
+      "settled_markets": 27,
+      "win_rate": 77.8,
       "best_win": 52.66,
-      "worst_loss": -32.58,
+      "worst_loss": -50.7,
       "staked": 1312.22,
-      "roi": 0.0614,
-      "irr": 0.883941,
+      "roi": 0.060838,
+      "irr": 0.883519,
       "median_days_held": 33
     },
     "kalshi": {
@@ -27,35 +27,35 @@
       "cash": 301.2519,
       "reported_open_value": null,
       "yield_earned": 0.0,
-      "open_value": 126.29,
+      "open_value": 126.08,
       "open_positions": 4,
-      "unrealized_pnl": -53.68,
+      "unrealized_pnl": -53.89,
       "realized_pnl": -48.14,
-      "total_pnl": -101.82,
+      "total_pnl": -102.03,
       "settled_markets": 11,
       "win_rate": 63.6,
       "best_win": 46.1,
       "worst_loss": -99.99,
       "staked": 613.89,
-      "roi": -0.165858,
-      "irr": -0.575042,
+      "roi": -0.166198,
+      "irr": -0.574656,
       "median_days_held": 27
     }
   },
   "totals": {
-    "open_value": 126.33,
-    "open_positions": 5,
-    "unrealized_pnl": -103.64,
-    "realized_pnl": 82.39,
-    "total_pnl": -21.25,
-    "settled_markets": 37,
-    "win_rate": 75.7,
+    "open_value": 126.08,
+    "open_positions": 4,
+    "unrealized_pnl": -53.89,
+    "realized_pnl": 31.69,
+    "total_pnl": -22.19,
+    "settled_markets": 38,
+    "win_rate": 73.7,
     "best_win": 52.66,
     "worst_loss": -99.99,
     "staked": 1926.11,
-    "roi": -0.011032,
-    "irr": -0.093368,
-    "median_days_held": 27
+    "roi": -0.011523,
+    "irr": -0.094256,
+    "median_days_held": 32
   },
   "positions": [
     {
@@ -77,8 +77,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXTRUMPIRAN-27JAN01",
       "opened_at": "2026-08-06",
-      "days_held": 116,
-      "annualized": 0.0834580674854597
+      "days_held": 117,
+      "annualized": 0.08271603402042382
     },
     {
       "venue": "kalshi",
@@ -88,19 +88,19 @@
       "outcome": "No",
       "size": 20.83,
       "avg_price": 0.96,
-      "cur_price": 0.99,
+      "cur_price": 0.98,
       "price_basis": "last",
       "cost_basis": 19.9968,
-      "current_value": 20.6217,
-      "unrealized_pnl": 0.6249,
-      "pct_pnl": 3.125,
+      "current_value": 20.4134,
+      "unrealized_pnl": 0.4166,
+      "pct_pnl": 2.0833,
       "fees": 0.0,
       "end_date": "2027-01-01",
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXPAHLAVIHEAD-27JAN-RPAH",
       "opened_at": "2026-07-28",
-      "days_held": 125,
-      "annualized": 0.09401371808800918
+      "days_held": 126,
+      "annualized": 0.06155039343763091
     },
     {
       "venue": "kalshi",
@@ -121,8 +121,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
       "opened_at": "2026-09-28",
-      "days_held": 63,
-      "annualized": -0.9999997414858913
+      "days_held": 64,
+      "annualized": -0.9999996723469736
     },
     {
       "venue": "kalshi",
@@ -143,30 +143,26 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXDIESELMAXY-26DEC31-T7.00",
       "opened_at": "2026-09-28",
-      "days_held": 63,
-      "annualized": -0.9999999983390425
-    },
+      "days_held": 64,
+      "annualized": -0.9999999977220698
+    }
+  ],
+  "closed": [
     {
       "venue": "polymarket",
       "title": "Will Magdalena Andersson be the next Prime Minister of Sweden?",
       "outcome": "Yes",
       "size": 76.923,
       "avg_price": 0.6499,
-      "cur_price": 0.0005,
       "cost_basis": 49.9999,
-      "current_value": 0.0384,
-      "unrealized_pnl": -49.9615,
-      "pct_pnl": -99.9231,
-      "fees": 0.69999,
+      "realized_pnl": -50.6999,
+      "pct_pnl": -101.4,
       "opened_at": "2026-05-07",
-      "days_held": 207,
-      "annualized": -0.9999967788895617,
-      "end_date": "2027-07-01",
-      "redeemable": false,
+      "closed_at": "2027-07-01",
+      "days_held": 420,
+      "annualized": null,
       "url": "https://polymarket.com/event/next-prime-minister-of-sweden"
-    }
-  ],
-  "closed": [
+    },
     {
       "venue": "polymarket",
       "title": "US obtains Iranian enriched uranium by December 31?",
