@@ -7,9 +7,27 @@ on:
     # comfortably catches last week's email.
     - cron: "0 6 * * 1"
   workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
+  # Rebuild as soon as something is logged by hand -- from the log page or a
+  # direct edit -- so the dashboard doesn't wait for Monday. Commits this
+  # workflow makes itself don't retrigger it: GitHub never starts a workflow
+  # from a push made with the run's own token.
+  push:
+    branches: [main]
+    paths:
+      - duolingo/data/worddive_weekly.csv
+      - duolingo/data/score_history.json
+      - duolingo/data/offline_sessions.json
+      - duolingo/dashboard_template.html
+      - duolingo/build_dashboard.py
 
 permissions:
   contents: write
+
+# Two runs at once (say a Monday run and an entry from the log page) would
+# race to push; queue them instead.
+concurrency:
+  group: duolingo-dashboard
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -37,5 +55,9 @@ jobs:
           git config user.name "duolingo-tracker-bot"
           git config user.email "actions@users.noreply.github.com"
           git add duolingo/data duolingo/index.html
-          git diff --cached --quiet || git commit -m "Update Duolingo weekly progress"
+          git diff --cached --quiet && exit 0
+          git commit -m "Update Duolingo weekly progress"
+          # Something may have been logged while this run was working; take it
+          # in rather than fail the push.
+          git pull --rebase origin main
           git push
