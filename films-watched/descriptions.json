@@ -2544,6 +2544,12 @@
    "tmdb_id": 82690,
    "year": 2012
   },
+  "you-can-see-everything": {
+   "desc": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
+   "title": "You Can See Everything",
+   "tmdb_id": 1765072,
+   "year": 2026
+  },
   "zama": {
    "desc": "In a remote South American colony in the late 18th century, officer Zama of the Spanish crown waits in vain for a transfer to a more prestigious location. He suffers small humiliations and petty politicking as he increasingly succumbs to lust and paranoia.",
    "title": "Zama",
@@ -2559,5 +2565,5 @@
  },
  "misses": {},
  "source": "tmdb",
- "updated": "2026-11-25T07:52:40Z"
+ "updated": "2026-12-10T13:56:33Z"
 }
