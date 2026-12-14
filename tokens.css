@@ -1,0 +1,56 @@
+/* Antti's personal palette: dashboards, task tracker, travel planner and other
+   personal projects. Not for Avain work, which uses the Avain brand colors.
+   Usage rules: STYLE.md. Copy this file into each project; don't link to it. */
+
+:root {
+  /* Light (default) */
+  --bg: #f5efe2;          /* page, warm cream */
+  --card: #fffdf7;        /* cards and tiles */
+  --card-2: #ece5d4;      /* raised: pill tracks, placeholders, hover */
+  --card-border: transparent;
+
+  --text: #1e1a13;        /* headings, body */
+  --text-2: #5a5446;      /* secondary text */
+  --text-3: #7d7668;      /* large text and decoration only (3.9:1 on --bg) */
+
+  --accent: #00a83f;      /* green */
+  --accent-data: #00913a; /* green for data marks */
+  --series-2: #2a9dd1;    /* second data series */
+  --warning: #ff8000;
+
+  --radius: 12px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #14181c;
+  --card: #1e252d;
+  --card-2: #2c3440;
+  --card-border: #3a4452;
+
+  --text: #e6edf3;
+  --text-2: #99aabb;
+  --text-3: #667788;      /* large text and decoration only (3.9:1 on --bg) */
+
+  --accent: #00e054;      /* UI accent */
+  --accent-data: #00a83f; /* data marks */
+  --series-2: #2a9dd1;
+  --warning: #ff8000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181c;
+    --card: #1e252d;
+    --card-2: #2c3440;
+    --card-border: #3a4452;
+
+    --text: #e6edf3;
+    --text-2: #99aabb;
+    --text-3: #667788;
+
+    --accent: #00e054;
+    --accent-data: #00a83f;
+    --series-2: #2a9dd1;
+    --warning: #ff8000;
+  }
+}
