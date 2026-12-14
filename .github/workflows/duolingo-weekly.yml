@@ -33,7 +33,12 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
+      # Always start from the newest main, not the commit that triggered the
+      # run. Two log entries a few seconds apart queue two runs; the second
+      # would otherwise rebuild from data that's already out of date.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -57,7 +62,19 @@ jobs:
           git add duolingo/data duolingo/index.html
           git diff --cached --quiet && exit 0
           git commit -m "Update Duolingo weekly progress"
-          # Something may have been logged while this run was working; take it
-          # in rather than fail the push.
-          git pull --rebase origin main
-          git push
+          # If something landed on main while this run worked (another run, or
+          # an entry from the log page), never try to merge index.html -- it's
+          # generated, and its build timestamp guarantees a conflict. Replay
+          # this run's data changes on top, rebuild the page from the combined
+          # data, and push that. A few attempts cover entries arriving in bursts.
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            echo "main moved on; rebuilding on top of it (attempt $attempt)"
+            git fetch origin main
+            git rebase -X theirs origin/main || { git checkout --theirs duolingo/index.html; git add duolingo/index.html; GIT_EDITOR=true git rebase --continue; }
+            python duolingo/build_dashboard.py
+            git add duolingo/index.html
+            git diff --cached --quiet || git commit --amend --no-edit
+          done
+          echo "Could not push after 3 attempts" >&2
+          exit 1
