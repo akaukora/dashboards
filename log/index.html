@@ -469,10 +469,35 @@ async function loadAll() {
   render();
 }
 
+// Opened as ".../log" without the trailing slash (a hand-typed address or
+// some home-screen shortcuts), every relative path on this page resolves one
+// folder too high: registry.json, the icon, the dashboard link. Add the slash
+// before anything loads.
+if (/\/log$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+
+async function loadRegistry() {
+  const url = new URL("registry.json", location.href).href;
+  let r;
+  try { r = await fetch(url, { cache: "no-store" }); }
+  catch (e) { throw new Error(`the request didn't complete (${e.message}). Offline, or blocked by a content blocker?`); }
+  if (!r.ok) throw new Error(`the server answered ${r.status} for ${url}`);
+  const text = await r.text();
+  try { return JSON.parse(text); }
+  catch (e) { throw new Error(`${url} didn't contain valid JSON (starts: ${JSON.stringify(text.slice(0, 40))})`); }
+}
+
 (async function init() {
   try { TOKEN = localStorage.getItem(LS_KEY); } catch (e) {}
-  try { REG = await (await fetch("registry.json", { cache: "no-store" })).json(); }
-  catch (e) { $("#summary").textContent = "Couldn't load registry.json."; return; }
+  try { REG = await loadRegistry(); }
+  catch (e) {
+    // Say exactly what went wrong -- a bare "couldn't load" can't be diagnosed
+    // from a phone.
+    const box = $("#summary"); box.innerHTML = "";
+    box.append(el("div", { class: "note err", text: `Couldn't load the list of inputs: ${e.message}` }),
+      el("button", { class: "btn ghost", type: "button", text: "Try again", style: "margin-top:10px", onclick: () => location.reload() }));
+    $("#conn").textContent = "";
+    return;
+  }
   if (TOKEN) { const u = await gh("/user"); if (u.ok) LOGIN = (await u.json()).login; else if (u.status === 401) { TOKEN = null; try { localStorage.removeItem(LS_KEY); } catch (e) {} toast("The saved token was refused — it may have expired.", 6000); } }
   renderToken();
   await loadAll();
