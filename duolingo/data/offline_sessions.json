@@ -396,6 +396,8 @@
     "date": "2026-12-07",
     "hours": 1.5,
     "course": "B1 course (autumn 2026)",
-    "source": "Institut français course schedule"
+    "source": "Institut français course schedule",
+    "confirmed": true,
+    "attended": false
   }
 ]
