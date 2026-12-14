@@ -13,8 +13,8 @@
   --text-2: #5a5446;      /* secondary text */
   --text-3: #7d7668;      /* large text and decoration only (3.9:1 on --bg) */
 
-  --accent: #00a83f;      /* green */
-  --accent-data: #00913a; /* green for data marks */
+  --accent: #00913a;      /* one green in light mode: 3:1+ on --bg and --card */
+  --accent-data: #00913a;
   --series-2: #2a9dd1;    /* second data series */
   --warning: #ff8000;
 
