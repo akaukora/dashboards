@@ -738,6 +738,12 @@
    "tmdb_id": 673,
    "year": 2004
   },
+  "hen-2025": {
+   "desc": "Escaping from a chicken farm, a hen finds refuge in the courtyard of a crumbling restaurant. There, she discovers love, confronts the pecking order, and fights to protect her eggs from a greedy owner. Her droll yet touching quest for motherhood mirrors the messy compromises and silent struggles of human lives.",
+   "title": "Hen",
+   "tmdb_id": 1382513,
+   "year": 2026
+  },
   "her": {
    "desc": "In the not so distant future, Theodore, a lonely writer, purchases a newly developed operating system designed to meet the user's every need. To Theodore's surprise, a romantic relationship develops between him and his operating system. This unconventional love story blends science fiction and romance in a sweet tale that explores the nature of love and the ways that technology isolates and connects us all.",
    "title": "Her",
@@ -2565,5 +2571,5 @@
  },
  "misses": {},
  "source": "tmdb",
- "updated": "2026-12-10T13:56:33Z"
+ "updated": "2026-12-15T19:07:39Z"
 }
