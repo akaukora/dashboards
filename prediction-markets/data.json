@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T23:26:09+00:00",
+  "generated_at": "2026-12-17T11:39:43+00:00",
   "venues": {
     "polymarket": {
       "ok": true,
@@ -27,34 +27,34 @@
       "cash": 301.2519,
       "reported_open_value": null,
       "yield_earned": 0.0,
-      "open_value": 124.7,
+      "open_value": 125.14,
       "open_positions": 4,
-      "unrealized_pnl": -55.27,
+      "unrealized_pnl": -54.83,
       "realized_pnl": -48.14,
-      "total_pnl": -103.41,
+      "total_pnl": -102.97,
       "settled_markets": 11,
       "win_rate": 63.6,
       "best_win": 46.1,
       "worst_loss": -99.99,
       "staked": 613.89,
-      "roi": -0.168443,
-      "irr": -0.561687,
+      "roi": -0.16773,
+      "irr": -0.558528,
       "median_days_held": 27
     }
   },
   "totals": {
-    "open_value": 124.7,
+    "open_value": 125.14,
     "open_positions": 4,
-    "unrealized_pnl": -55.27,
+    "unrealized_pnl": -54.83,
     "realized_pnl": 31.69,
-    "total_pnl": -23.57,
+    "total_pnl": -23.14,
     "settled_markets": 38,
     "win_rate": 73.7,
     "best_win": 52.66,
     "worst_loss": -99.99,
     "staked": 1926.8,
-    "roi": -0.012234,
-    "irr": -0.097803,
+    "roi": -0.012007,
+    "irr": -0.09587,
     "median_days_held": 32
   },
   "positions": [
@@ -77,8 +77,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXTRUMPIRAN-27JAN01",
       "opened_at": "2026-08-06",
-      "days_held": 132,
-      "annualized": 0.0910599483164507
+      "days_held": 133,
+      "annualized": 0.09034525395378323
     },
     {
       "venue": "kalshi",
@@ -99,8 +99,30 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXPAHLAVIHEAD-27JAN-RPAH",
       "opened_at": "2026-07-28",
-      "days_held": 141,
-      "annualized": 0.08291570534657855
+      "days_held": 142,
+      "annualized": 0.08230839712627191
+    },
+    {
+      "venue": "kalshi",
+      "title": "Will average **gas prices** be above $4.60 by Dec 31, 2026?",
+      "subtitle": "Above $4.60",
+      "ticker": "KXAAAGASMAX-26DEC31-4.60",
+      "outcome": "Yes",
+      "size": 43.76,
+      "avg_price": 0.6855,
+      "cur_price": 0.02,
+      "price_basis": "last",
+      "cost_basis": 29.9965,
+      "current_value": 0.8752,
+      "unrealized_pnl": -29.1213,
+      "pct_pnl": -97.0823,
+      "fees": 0.6773,
+      "end_date": "2026-12-31",
+      "redeemable": false,
+      "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
+      "opened_at": "2026-09-28",
+      "days_held": 80,
+      "annualized": -0.9999999007501047
     },
     {
       "venue": "kalshi",
@@ -121,30 +143,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXDIESELMAXY-26DEC31-T7.00",
       "opened_at": "2026-09-28",
-      "days_held": 79,
-      "annualized": -0.9999999959479112
-    },
-    {
-      "venue": "kalshi",
-      "title": "Will average **gas prices** be above $4.60 by Dec 31, 2026?",
-      "subtitle": "Above $4.60",
-      "ticker": "KXAAAGASMAX-26DEC31-4.60",
-      "outcome": "Yes",
-      "size": 43.76,
-      "avg_price": 0.6855,
-      "cur_price": 0.01,
-      "price_basis": "last",
-      "cost_basis": 29.9965,
-      "current_value": 0.4376,
-      "unrealized_pnl": -29.5589,
-      "pct_pnl": -98.5412,
-      "fees": 0.6773,
-      "end_date": "2026-12-31",
-      "redeemable": false,
-      "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
-      "opened_at": "2026-09-28",
-      "days_held": 79,
-      "annualized": -0.9999999967096183
+      "days_held": 80,
+      "annualized": -0.9999999948407928
     }
   ],
   "closed": [
