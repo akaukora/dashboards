@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T20:15:17+00:00",
+  "generated_at": "2026-12-20T10:48:50+00:00",
   "venues": {
     "polymarket": {
       "ok": true,
@@ -27,34 +27,34 @@
       "cash": 301.2519,
       "reported_open_value": null,
       "yield_earned": 0.0,
-      "open_value": 125.58,
+      "open_value": 125.37,
       "open_positions": 4,
-      "unrealized_pnl": -54.39,
+      "unrealized_pnl": -54.6,
       "realized_pnl": -48.14,
-      "total_pnl": -102.53,
+      "total_pnl": -102.74,
       "settled_markets": 11,
       "win_rate": 63.6,
       "best_win": 46.1,
       "worst_loss": -99.99,
       "staked": 613.89,
-      "roi": -0.167017,
-      "irr": -0.554141,
+      "roi": -0.167355,
+      "irr": -0.553831,
       "median_days_held": 27
     }
   },
   "totals": {
-    "open_value": 125.58,
+    "open_value": 125.37,
     "open_positions": 4,
-    "unrealized_pnl": -54.39,
+    "unrealized_pnl": -54.6,
     "realized_pnl": 31.69,
-    "total_pnl": -22.7,
+    "total_pnl": -22.91,
     "settled_markets": 38,
     "win_rate": 73.7,
     "best_win": 52.66,
     "worst_loss": -99.99,
     "staked": 1926.8,
-    "roi": -0.01178,
-    "irr": -0.093803,
+    "roi": -0.011888,
+    "irr": -0.09451,
     "median_days_held": 32
   },
   "positions": [
@@ -66,19 +66,19 @@
       "outcome": "No",
       "size": 103.6,
       "avg_price": 0.9651,
-      "cur_price": 0.996,
+      "cur_price": 0.994,
       "price_basis": "last",
       "cost_basis": 99.9842,
-      "current_value": 103.1856,
-      "unrealized_pnl": 3.2014,
-      "pct_pnl": 3.2019,
+      "current_value": 102.9784,
+      "unrealized_pnl": 2.9942,
+      "pct_pnl": 2.9947,
       "fees": 0.2616,
       "end_date": "2027-01-01",
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXTRUMPIRAN-27JAN01",
       "opened_at": "2026-08-06",
-      "days_held": 135,
-      "annualized": 0.08894898205779755
+      "days_held": 136,
+      "annualized": 0.08241191559647953
     },
     {
       "venue": "kalshi",
@@ -99,8 +99,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXPAHLAVIHEAD-27JAN-RPAH",
       "opened_at": "2026-07-28",
-      "days_held": 144,
-      "annualized": 0.08112007158693646
+      "days_held": 145,
+      "annualized": 0.08053867777446788
     },
     {
       "venue": "kalshi",
@@ -121,8 +121,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
       "opened_at": "2026-09-28",
-      "days_held": 82,
-      "annualized": -0.9999991059488469
+      "days_held": 83,
+      "annualized": -0.999998942604349
     },
     {
       "venue": "kalshi",
@@ -143,8 +143,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXDIESELMAXY-26DEC31-T7.00",
       "opened_at": "2026-09-28",
-      "days_held": 82,
-      "annualized": -0.9999999917829658
+      "days_held": 83,
+      "annualized": -0.9999999897168028
     }
   ],
   "closed": [
