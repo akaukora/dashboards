@@ -1,4 +1,5 @@
 <title>French studies progress</title>
+<meta name="claude:search" content="A personal dashboard of weekly French study time: Duolingo minutes, XP and lessons alongside WordDive minutes and classroom hours, as stacked weekly, monthly or yearly bars with a sortable table. A level view tracks the Duolingo Score against CEFR bands with a forecast. A language-learning tracker, similar to a habit or study log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Work+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <style>
 :root {
@@ -144,6 +145,23 @@ h1 {
 .kpi .value.pink { color: var(--accent-pink); }
 .kpi .value.muted { color: var(--ink-secondary); }
 .kpi .sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; }
+/* Data-status flag for the latest completed week. Missing data is the only
+   loud one; partial, estimated, zero and unconfirmed are quieter outlines. */
+.kpi .label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kpi .flag {
+  flex: none;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.kpi .flag.missing { background: var(--accent-pink); border-color: var(--accent-pink); color: var(--surface); }
+.kpi.has-missing { border-color: var(--accent-pink); }
 
 .charts {
   margin-bottom: 12px;
@@ -390,7 +408,7 @@ footer a { color: inherit; }
           <p class="card-sub" id="chartSub">Time spent learning, by report week</p>
           <div class="chart-legend" id="chartLegend" hidden>
             <span class="legend-item"><span class="swatch swatch-solid" id="swatchSolid"></span>from report email</span>
-            <span class="legend-item"><span class="swatch swatch-est"></span>estimated from league score</span>
+            <span class="legend-item"><span class="swatch swatch-est"></span>estimated (no report email)</span>
             <span class="legend-item"><span class="swatch swatch-none"></span>no data</span>
             <span class="legend-item"><span class="swatch swatch-wd"></span>WordDive</span>
             <span class="legend-item"><span class="swatch swatch-class"></span>classroom course</span>
@@ -441,9 +459,10 @@ footer a { color: inherit; }
 
   <footer>
     <strong>Sources.</strong> Duolingo weekly progress emails — time, XP and lessons per week.
-    Duolingo league scores from the account data export — <span class="swatch swatch-est"
-    style="vertical-align:-1px"></span> hatched bars are weeks with no email, where time is estimated
-    from the XP the league recorded. WordDive study report —
+    <span class="swatch swatch-est" style="vertical-align:-1px"></span> Hatched bars are weeks with no
+    email: time from iPhone Screen Time where a whole week was logged (scaled to Duolingo's own measure
+    once enough weeks have both), otherwise from the XP in the league scores of the account data
+    export. WordDive study report —
     <span class="swatch swatch-wd" style="vertical-align:-1px"></span> minutes logged by hand,
     spread evenly over the days of each logged week, so a week's split across
     the Saturday-start weeks here is approximate. Institut français course records —
@@ -532,29 +551,9 @@ function fmtDuration(totalMin) {
 const minuteWeeks = rows.filter(r => metricValue(r, 'minutes') !== null);
 const xpWeeks = rows.filter(r => metricValue(r, 'xp') !== null);
 const fullWeeks = rows.filter(r => !r.estimated);
-const estWeeks = rows.filter(r => isEstimated(r, 'xp'));
+const estWeeks = rows.filter(r => r.estimated);
 
 const totalMinutes = minuteWeeks.reduce((s, r) => s + r.minutes, 0);
-const totalXp = xpWeeks.reduce((s, r) => s + r.xp, 0);
-const avgMinutes = minuteWeeks.length ? Math.round(totalMinutes / minuteWeeks.length) : 0;
-// The headline's fifth tile reports the most recent week against the four
-// before it. A single week swings far too much to read on its own -- weeks in
-// this data range from 4 minutes to 14 hours -- so the comparison is what
-// carries the meaning, and the four-week base is short enough to still be
-// "lately" without being one noisy week judging another.
-const lastWeekRow = minuteWeeks[minuteWeeks.length - 1];
-const priorFour = minuteWeeks.slice(-5, -1);
-const priorAvg = priorFour.length
-  ? priorFour.reduce((t, r) => t + r.minutes, 0) / priorFour.length : null;
-const trendPct = (priorAvg && priorAvg > 0)
-  ? Math.round(((lastWeekRow.minutes - priorAvg) / priorAvg) * 100) : null;
-function trendSub() {
-  if (priorAvg === null) return `week of ${lastWeekRow.week_start}`;
-  const arrow = trendPct > 0 ? '▲' : trendPct < 0 ? '▼' : '=';
-  const sign = trendPct > 0 ? '+' : '';
-  return `${arrow} ${sign}${trendPct}% vs prior 4 weeks (${fmtDuration(Math.round(priorAvg))})`;
-}
-
 document.getElementById('rangeBadge').textContent =
   `${rows[0].week_start} → ${rows[rows.length - 1].week_end}`;
 document.getElementById('tableSub').textContent =
@@ -563,43 +562,93 @@ document.getElementById('tableSub').textContent =
 const kpiRow = document.getElementById('kpiRow');
 const estMinutes = rows.filter(r => r.estimated && metricValue(r, 'minutes') !== null)
                        .reduce((s, r) => s + r.minutes, 0);
-const kpis = [
-  { label: 'Weeks tracked', value: fmt(rows.length),
-    sub: `${fmt(fullWeeks.length)} reported · ${fmt(estWeeks.length)} estimated` },
-  { label: 'Duolingo time', value: fmtDuration(totalMinutes),
-    sub: estMinutes ? `incl. ~${fmtDuration(estMinutes)} estimated` : `across ${fmt(minuteWeeks.length)} weeks`,
-    cls: 'accent' },
-  { label: 'Avg per week', value: fmtDuration(avgMinutes), sub: 'on Duolingo', cls: 'accent' },
-  { label: 'Total XP', value: fmt(totalXp),
-    sub: `avg ${fmt(Math.round(totalXp / xpWeeks.length))} / week` + (estWeeks.length ? ` · ${estWeeks.length} est.` : ''),
-    cls: 'pink' },
-  { label: 'Latest week', value: (lastWeekRow.estimated ? '≈ ' : '') + fmtDuration(lastWeekRow.minutes),
-    sub: trendSub(),
-    cls: trendPct === null ? '' : trendPct >= 0 ? 'accent' : 'muted' },
-];
-if (classMinutes > 0 || classSessions > 0) {
-  kpis.splice(3, 0, {
-    label: 'Classroom time', value: fmtDuration(classMinutes),
-    sub: `${fmt(classSessions)} session${classSessions === 1 ? '' : 's'} attended` +
-         (classUnknown ? ` · ${classUnknown} of unknown length` : '') +
-         (PLANNED.length ? ` · ${PLANNED.length} more booked (${fmtDuration(plannedMinutes)})` : ''),
-  });
-}
-if (wdWeeksLogged) {
-  const at = kpis.findIndex(k => k.label === 'Classroom time');
-  kpis.splice(at < 0 ? 3 : at, 0, {
-    label: 'WordDive time', value: fmtDuration(Math.round(wdMinutesTotal)),
-    sub: `logged since ${WORDDIVE[0].start}`,
-  });
-}
-for (const k of kpis) {
-  const el = document.createElement('div');
-  el.className = 'kpi';
-  el.innerHTML = `<p class="label"></p><p class="value ${k.cls||''}"></p><p class="sub"></p>`;
-  el.querySelector('.label').textContent = k.label;
-  el.querySelector('.value').textContent = k.value;
-  el.querySelector('.sub').textContent = k.sub;
-  kpiRow.appendChild(el);
+// Headline tiles. They need every source on one weekly grid, so they're
+// drawn once weeklyFull is built (see renderKpis() below the grid).
+//
+// "Latest week" is the last week that has fully ended, and every tile's
+// "latest week" means that same week, so the boxes add up. Duolingo's report
+// for it can be days late or never come; then its part shows as not reported
+// and no trend is claimed. Averages count only weeks whose Duolingo time is
+// known (reported or estimated) -- a week whose report never came would
+// otherwise pull the average down with a zero that isn't one.
+function renderKpis() {
+  const weekTotal = (w) => (w.minutes || 0) + (w.wdMinutes || 0) + (w.offlineMinutes || 0);
+  const completed = weeklyFull.filter(w => w.weekEnd < TODAY_ISO);
+  const ref = completed[completed.length - 1];
+  const duoMissing = ref.minutes === null;
+  const known = weeklyFull.filter(w => w.minutes !== null && w.label <= ref.label);
+  const avg = (list) => list.length ? list.reduce((t, w) => t + weekTotal(w), 0) / list.length : 0;
+  const avgAll = avg(known), avg12 = avg(known.slice(-12));
+  const prior4 = known.filter(w => w.label < ref.label).slice(-4), prior4Avg = avg(prior4);
+  const refTotal = weekTotal(ref);
+  const trendPct = !duoMissing && prior4.length && prior4Avg > 0 ? Math.round((refTotal - prior4Avg) / prior4Avg * 100) : null;
+  const refDate = new Date(ref.label + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const dur = (m) => fmtDuration(Math.round(m));
+
+  // ----- What's missing or zero in the latest completed week -----
+  // Flags: missing (nothing logged), partial (some days logged), estimated
+  // (Duolingo, no email), unconfirmed (classroom), zero (logged as 0 min).
+  const refDays = Array.from({ length: 7 }, (_, i) => addDays(new Date(ref.label + 'T00:00:00Z'), i).toISOString().slice(0, 10));
+  const short = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+  const duoFlag = duoMissing ? 'missing' : ref.estimated ? 'estimated' : ref.minutes === 0 ? 'zero' : null;
+
+  const wdCovered = new Set(WD_DAYS.map(d => d.date));
+  const wdDaysIn = refDays.filter(d => wdCovered.has(d)).length;
+  const wdLastDay = WD_DAYS.length ? WD_DAYS.reduce((m, d) => d.date > m ? d.date : m, '') : null;
+  const wdFlag = wdDaysIn === 0 ? 'missing' : wdDaysIn < 7 ? 'partial' : !ref.wdMinutes ? 'zero' : null;
+
+  const classIn = (OFFLINE || []).filter(sx => sx.date >= ref.label && sx.date <= ref.weekEnd);
+  const unconfirmed = ATTENDED.filter(sx => sx.confirmed !== true);
+  const classFlag = unconfirmed.length ? 'unconfirmed' : !ref.offlineMinutes ? 'zero' : null;
+
+  const FLAG_TEXT = { missing: 'missing', partial: 'partial', estimated: 'estimated', unconfirmed: 'unconfirmed', zero: '0 min' };
+  const sources = [['Duolingo', duoFlag], ...(wdWeeksLogged ? [['WordDive', wdFlag]] : []),
+                   ...(classMinutes > 0 || classSessions > 0 ? [['Classroom', classFlag]] : [])];
+  const gaps = sources.filter(([, f]) => f === 'missing' || f === 'partial');
+  const latestFlag = gaps.length ? `${gaps.length} incomplete` : null;
+
+  const kpis = [
+    { label: 'Avg per week', value: dur(avgAll), cls: 'accent',
+      sub: `all sources · last 12 weeks ${dur(avg12)}` },
+    { label: 'Latest week', value: (ref.estimated || gaps.length ? '≈ ' : '') + dur(refTotal),
+      flag: latestFlag, flagCls: gaps.some(([, f]) => f === 'missing') ? 'missing' : '',
+      cls: trendPct === null ? '' : trendPct >= 0 ? 'accent' : 'muted',
+      sub: `week of ${refDate}` + (gaps.length
+        ? ` · not in yet: ${gaps.map(([n, f]) => f === 'partial' ? n + ' (part)' : n).join(', ')}`
+        : trendPct === null ? '' : ` · ${trendPct > 0 ? '▲ +' : trendPct < 0 ? '▼ ' : '= '}${trendPct}% vs prior 4 weeks`) },
+    { label: 'Duolingo time', value: fmtDuration(totalMinutes), flag: duoFlag,
+      sub: `latest week ${duoMissing ? 'not reported' : (ref.estimated ? '≈ ' : '') + dur(ref.minutes)}` +
+           (estMinutes ? ` · incl. ~${dur(estMinutes)} estimated` : '') },
+  ];
+  if (wdWeeksLogged) kpis.push({ label: 'WordDive time', value: dur(wdMinutesTotal), flag: wdFlag,
+    sub: wdFlag === 'missing' ? `latest week not logged · logged through ${short(wdLastDay)}`
+       : wdFlag === 'partial' ? `latest week ≈ ${dur(ref.wdMinutes || 0)} so far · logged through ${short(wdLastDay)}`
+       : `latest week ${ref.wdMinutes ? '≈ ' + dur(ref.wdMinutes) : '0m'}` });
+  if (classMinutes > 0 || classSessions > 0) kpis.push({ label: 'Classroom time', value: dur(classMinutes), flag: classFlag,
+    sub: (classFlag === 'unconfirmed'
+           ? `${unconfirmed.length} past session${unconfirmed.length === 1 ? '' : 's'} not confirmed`
+           : `latest week ${ref.offlineMinutes ? dur(ref.offlineMinutes) : classIn.length ? '0m (absent)' : '0m · none booked'}`) +
+         (PLANNED.length ? ` · ${PLANNED.length} more booked` : '') });
+
+  for (const k of kpis) {
+    const el = document.createElement('div');
+    el.className = 'kpi';
+    el.innerHTML = `<p class="label"><span></span></p><p class="value ${k.cls||''}"></p><p class="sub"></p>`;
+    el.querySelector('.label span').textContent = k.label;
+    if (k.flag) {
+      const f = document.createElement('span');
+      const cls = k.flagCls !== undefined ? k.flagCls : k.flag;
+      f.className = 'flag ' + cls;
+      f.textContent = FLAG_TEXT[k.flag] || k.flag;
+      f.title = 'Data for the week of ' + refDate;
+      el.querySelector('.label').appendChild(f);
+      if (cls === 'missing') el.classList.add('has-missing');
+    }
+    el.querySelector('.value').textContent = k.value;
+    el.querySelector('.sub').textContent = k.sub;
+    kpiRow.appendChild(el);
+  }
 }
 
 // ---------- Path progress (modeled) ----------
@@ -740,6 +789,10 @@ for (const key of wdByWeek.keys()) {
   const d = new Date(key + 'T00:00:00Z');
   if (d > lastWeek) lastWeek = d;
 }
+{ // the last week that has fully ended, so "latest week" never goes stale
+  const cur = gridWeekStart(TODAY_ISO);
+  if (cur) { const prev = addDays(new Date(cur + 'T00:00:00Z'), -7); if (prev > lastWeek) lastWeek = prev; }
+}
 function offlineFor(key) {
   const b = offlineByWeek.get(key);
   return b
@@ -768,6 +821,9 @@ for (let d = new Date(firstWeek); d <= lastWeek; d = addDays(d, 7)) {
     leagueWindow: (r && r.league_window) || null,
     competition: (r && r.competition) || null,
     ratioUsed: (r && r.xp_per_min_used) || null,
+    timeSource: (r && r.time_source) || null,
+    stMinutes: r && r.screentime_minutes != null ? r.screentime_minutes : null,
+    stScale: (r && r.screentime_scale) || null,
   });
 }
 // Carry the modeled score across any week the model didn't cover, so the line
@@ -815,6 +871,7 @@ renderRanges('gapList', rangesWhere(w => !w.hasData));
     (built ? ` · page rebuilt ${built.toISOString().slice(0, 16).replace('T', ' ')} UTC` : '');
 })();
 renderRanges('estList', rangesWhere(w => w.estimated));
+renderKpis();
 
 // Courses are listed by name and date span rather than week-by-week -- that's
 // how the course record itself reads.
@@ -883,8 +940,8 @@ function bucket(label, weeksIn, offline, wd) {
     minutesWeeks: mins.n, xpWeeks: xp.n, lessonsWeeks: less.n,
     hasData: weeksIn.length > 0 || !!(offline && offline.offlineSessions) || (wd || 0) > 0,
     weekCount: weeksIn.length,
-    estCount: weeksIn.filter(r => isEstimated(r, 'xp')).length,
-    estimated: weeksIn.length > 0 && weeksIn.every(r => isEstimated(r, 'xp')),
+    estCount: weeksIn.filter(r => r.estimated).length,
+    estimated: weeksIn.length > 0 && weeksIn.every(r => r.estimated),
   };
 }
 
@@ -1304,12 +1361,19 @@ function buildBarChart() {
           addNote(`CEFR ${band ? band[0] : 'B2'}` +
             (nextBand ? ` · ${Math.ceil(nextBand[3] - raw)} points to ${nextBand[0]}` : ''));
         } else if (currentPeriod === 'weekly' && d.estimated) {
-          addNote(`No report email — XP from the ${d.competition === 'diamond-tournament' ? 'tournament' : 'league'} week ${d.leagueWindow}`);
-          if (currentMetric === 'minutes' && d.ratioUsed) {
-            addNote(`Time derived at ${d.ratioUsed} XP/min, the local rate for nearby weeks`);
+          addNote('No report email for this week');
+          if (currentMetric === 'minutes' && d.timeSource === 'screentime') {
+            addNote(d.stScale
+              ? `Time from iPhone Screen Time (${fmtDuration(d.stMinutes)}), scaled ×${d.stScale} to Duolingo's own measure`
+              : `Time from iPhone Screen Time, as logged — not yet calibrated against report weeks`);
+          } else if (currentMetric === 'minutes' && d.ratioUsed) {
+            addNote(`Time derived at ${d.ratioUsed} XP/min from the league score, the local rate for nearby weeks`);
+          }
+          if (d.leagueWindow && currentMetric !== 'minutes') {
+            addNote(`XP from the ${d.competition === 'diamond-tournament' ? 'tournament' : 'league'} week ${d.leagueWindow}`);
           }
         } else if (currentPeriod !== 'weekly' && d.estCount > 0) {
-          addNote(`Includes ${d.estCount} week${d.estCount === 1 ? '' : 's'} estimated from league scores`);
+          addNote(`Includes ${d.estCount} week${d.estCount === 1 ? '' : 's'} with no report email, estimated`);
         }
       }
 

@@ -68,6 +68,16 @@ WordDive weeks don't line up with Duolingo's Saturday-start weeks, so each
 row's minutes are spread evenly over its days on the dashboard, which makes
 the weekly split approximate (shown with `≈`).
 
+`data/duolingo_screentime.csv` holds Duolingo minutes from iPhone Screen Time,
+in the same `start,end,minutes` form, one row per Monday-to-Sunday week. It's
+a fallback for weeks Duolingo sends no report email for: such a week takes its
+time from Screen Time when all seven of its days are covered, ahead of the
+league-score estimate (which still supplies the XP). Screen Time counts every
+minute the app is open, on the phone only, so once three weeks have both a
+report and Screen Time, the build scales Screen Time by their ratio; until
+then it's used as logged. Logging it every week, not only when an email is
+missing, is what makes that calibration possible.
+
 The easiest way to add rows here, to `score_history.json` and to settle
 classroom sessions in `offline_sessions.json` is the log page at
 [`/log/`](../log/), which commits them for you; editing the files directly in
