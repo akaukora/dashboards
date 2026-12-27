@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - duolingo/data/worddive_weekly.csv
+      - duolingo/data/duolingo_screentime.csv
       - duolingo/data/score_history.json
       - duolingo/data/offline_sessions.json
       - duolingo/dashboard_template.html
