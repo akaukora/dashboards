@@ -229,6 +229,21 @@ h1 {
 }
 .toggle-group button:focus-visible { outline: 2px solid var(--accent-green); outline-offset: 1px; }
 .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Date range + trend controls, under the chart heading. */
+.range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 12px; }
+.range-row .range-label { font-size: 11.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.range-custom { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); }
+.range-custom[hidden] { display: none; }
+.range-custom input {
+  font-family: "Work Sans", sans-serif; font-size: 12.5px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 4px 6px;
+}
+.trend-toggle { margin-left: auto; }
+.trend-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.swatch-trend { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: 4px; }
+.chart-empty { padding: 40px 0; text-align: center; color: var(--ink-muted); font-size: 13px; }
+.trend-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.trend-halo { fill: none; stroke: var(--surface); stroke-width: 5; stroke-linejoin: round; opacity: 0.85; pointer-events: none; }
 .chart-legend {
   display: flex; flex-wrap: wrap; gap: 4px 14px;
   margin-top: 8px; font-size: 11.5px; color: var(--ink-muted);
@@ -421,6 +436,7 @@ footer a { color: inherit; }
             <span class="legend-item"><span class="swatch swatch-none"></span>no data</span>
             <span class="legend-item"><span class="swatch swatch-wd"></span>WordDive</span>
             <span class="legend-item"><span class="swatch swatch-class"></span>classroom course</span>
+            <span class="legend-item" id="trendLegend"><span class="swatch-trend"></span><span id="trendLegendText">average</span></span>
           </div>
         </div>
         <div class="toggle-row">
@@ -435,6 +451,23 @@ footer a { color: inherit; }
             <button data-period="monthly">Monthly</button>
             <button data-period="annual">Annual</button>
           </div>
+        </div>
+      </div>
+      <div class="range-row">
+        <span class="range-label">Range</span>
+        <div class="toggle-group" id="rangeToggle">
+          <button data-range="3m">3M</button>
+          <button data-range="6m">6M</button>
+          <button data-range="1y">1Y</button>
+          <button data-range="all" class="active">All</button>
+          <button data-range="custom">Custom</button>
+        </div>
+        <span class="range-custom" id="rangeCustom" hidden>
+          <input type="date" id="rangeFrom" aria-label="From date"> –
+          <input type="date" id="rangeTo" aria-label="To date">
+        </span>
+        <div class="toggle-group trend-toggle">
+          <button id="trendToggle" aria-pressed="true" title="Show the rolling average">Trend</button>
         </div>
       </div>
       <div class="now-strip" id="nowStrip" hidden></div>
@@ -492,7 +525,7 @@ const DATA = [{"week_start": "2024-08-03", "week_end": "2024-08-09", "minutes": 
 // the reported minutes -- a session whose length isn't known yet carries
 // hours: null and counts as attendance without contributing time.
 const OFFLINE = [{"date": "2024-10-23", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-10-30", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-05", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-06", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-08", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-13", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-18", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-20", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-25", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-27", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-02", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-04", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-12-05", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-11", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-20", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-24", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-27", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-07", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-03-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-17", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-31", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-04-07", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-11", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-04-14", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-28", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-05-05", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-06", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-05-12", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-23", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-06-03", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2026-08-24", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-08-31", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-14", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-21", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-28", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-05", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-19", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-26", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-02", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-09", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-16", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-23", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-30", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-12-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true, "attended": false}];
-const BUILT_AT = "2026-12-29T16:03:35Z";
+const BUILT_AT = "2026-12-29T16:04:45Z";
 // WordDive study time, logged by hand from its study report, one row per
 // period (normally a Monday-to-Sunday week; a single day or any other range
 // also works). WordDive weeks don't line up with Duolingo's Saturday report
@@ -1034,14 +1067,70 @@ const PERIOD_META = {
 
 let currentMetric = 'minutes';
 let currentPeriod = 'weekly';
+let currentRange = 'all';
+let showTrend = true;
+
+// ----- Date range -----
+// Presets count back from today; Custom takes two dates. A bar is shown when
+// its period overlaps the range at all, so 3M on the monthly view still shows
+// the month the range starts in.
+function periodSpan(period, d) {
+  if (period === 'weekly') return [d.label, d.weekEnd];
+  if (period === 'monthly') {
+    const [y, m] = d.label.split('-').map(Number);
+    return [d.label + '-01', new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)];
+  }
+  return [d.label + '-01-01', d.label + '-12-31'];
+}
+function rangeBounds() {
+  if (currentRange === 'all') return [null, null];
+  if (currentRange === 'custom') {
+    return [document.getElementById('rangeFrom').value || null, document.getElementById('rangeTo').value || null];
+  }
+  const months = { '3m': 3, '6m': 6, '1y': 12 }[currentRange];
+  return [addMonths(new Date(TODAY_ISO + 'T00:00:00Z'), -months).toISOString().slice(0, 10), null];
+}
+
+// ----- Trend -----
+// A trailing average of the charted figure -- for time, the whole column
+// (Duolingo + WordDive + classroom), since total time is the point. Weeks
+// with no Duolingo figure are skipped rather than counted as zero, and a
+// period still in progress is left out so the line doesn't dip at the end.
+// It's computed on the full series before the range is applied, so a
+// narrowed view starts with a real average instead of a warm-up.
+const TREND_WINDOW = { weekly: 8, monthly: 3 };
+function trendValue(d) {
+  if (currentMetric === 'minutes') {
+    return d.minutes === null ? null : d.minutes + (d.wdMinutes || 0) + (d.offlineMinutes || 0);
+  }
+  const v = d[currentMetric];
+  return v === null || v === undefined ? null : v;
+}
+function trendSeries(all) {
+  const win = TREND_WINDOW[currentPeriod];
+  if (!win || METRIC_META[currentMetric].isLevel) return null;
+  return all.map((d, i) => {
+    if (periodSpan(currentPeriod, d)[1] >= TODAY_ISO) return null;
+    const vals = all.slice(Math.max(0, i - win + 1), i + 1).map(trendValue).filter(v => v !== null);
+    return vals.length >= Math.ceil(win / 2) ? vals.reduce((t, v) => t + v, 0) / vals.length : null;
+  });
+}
 
 function buildBarChart() {
   const container = document.getElementById('mainChart');
   container.innerHTML = '';
   const tooltip = document.getElementById('tooltip');
 
-  const items = DATASETS[currentPeriod];
+  const allItems = DATASETS[currentPeriod];
   const meta = METRIC_META[currentMetric];
+  const allTrend = showTrend ? trendSeries(allItems) : null;
+  const [rFrom, rTo] = rangeBounds();
+  const keep = allItems.map(d => {
+    const [a, b] = periodSpan(currentPeriod, d);
+    return (!rFrom || b >= rFrom) && (!rTo || a <= rTo);
+  });
+  const items = allItems.filter((_, i) => keep[i]);
+  const trend = allTrend ? allTrend.filter((_, i) => keep[i]) : null;
   const color = cssVar(meta.colorVar) || meta.fallback;
   const mutedColor = cssVar('--ink-muted') || '#8B948E';
   const estColor = cssVar('--accent-estimate') || '#748DA3';
@@ -1075,6 +1164,18 @@ function buildBarChart() {
   legend.querySelectorAll('.legend-item')[2].hidden = !anyNone;
   legend.querySelectorAll('.legend-item')[3].hidden = !anyWd;
   legend.querySelectorAll('.legend-item')[4].hidden = !anyClass;
+  const anyTrend = !!trend && trend.some(v => v !== null);
+  document.getElementById('trendLegend').hidden = !anyTrend;
+  document.getElementById('trendLegendText').textContent =
+    `${TREND_WINDOW[currentPeriod]}-${currentPeriod === 'weekly' ? 'week' : 'month'} average` +
+    (currentMetric === 'minutes' ? ', all sources' : '');
+  if (anyTrend) legend.hidden = false;
+  document.getElementById('trendToggle').disabled = isLevel || currentPeriod === 'annual';
+
+  if (!items.length) {
+    container.innerHTML = '<p class="chart-empty">No data in this date range.</p>';
+    return;
+  }
 
   const n = items.length;
   const isNarrow = window.matchMedia('(max-width: 720px)').matches;
@@ -1100,7 +1201,8 @@ function buildBarChart() {
     (showClass ? (d.wdMinutes || 0) + (d.offlineMinutes || 0) : 0);
   const maxVal = isLevel ? 129
     : (Math.max(...items.map(d => showClass ? stackTop(d)
-        : (d[currentMetric] === null ? 0 : d[currentMetric]))) * 1.12 || 1);
+        : (d[currentMetric] === null ? 0 : d[currentMetric])),
+        ...(trend || []).filter(v => v !== null)) * 1.12 || 1);
 
   const gap = currentPeriod === 'weekly' ? 1.5 : 6;
   const barW = Math.max(1, plotW / n - gap);
@@ -1310,7 +1412,8 @@ function buildBarChart() {
       }
     }
 
-    if (i % xTickEvery === 0 || i === n - 1) {
+    // The last bar always gets a label, unless it would crowd the previous tick.
+    if (i % xTickEvery === 0 || (i === n - 1 && ((n - 1) % xTickEvery) * (plotW / n) >= fontSize * 4.5)) {
       const label = document.createElementNS(svgNS, "text");
       label.setAttribute("x", bx + barW / 2); label.setAttribute("y", H - (isNarrow ? 10 : 8));
       label.setAttribute("text-anchor", "middle");
@@ -1429,6 +1532,9 @@ function buildBarChart() {
         }
       }
 
+      if (trend && trend[i] !== null) {
+        addNote(`${TREND_WINDOW[currentPeriod]}-${currentPeriod === 'weekly' ? 'week' : 'month'} average: ${meta.format(Math.round(trend[i]))}`);
+      }
       if (!metricKnown && d.hasData) {
         addNote(others.length
           ? `No ${meta.lower} figure for this week (${others.join(' · ')} known)`
@@ -1445,6 +1551,24 @@ function buildBarChart() {
     });
     svg.appendChild(hit);
   });
+
+  if (trend && trend.some(v => v !== null)) {
+    // Broken where the average is undefined, so a gap in the data reads as a gap.
+    let dStr = '', pen = false;
+    trend.forEach((v, i) => {
+      if (v === null) { pen = false; return; }
+      const px = (xLeft(i) + barW / 2).toFixed(1), py = y(v).toFixed(1);
+      dStr += `${pen ? 'L' : 'M'}${px},${py} `;
+      pen = true;
+    });
+    const firstHit = svg.querySelector('.bar-hit');
+    for (const cls of ['trend-halo', 'trend-line']) {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", dStr.trim());
+      path.setAttribute("class", cls);
+      svg.insertBefore(path, firstHit);
+    }
+  }
 
   container.appendChild(svg);
 }
@@ -1463,6 +1587,29 @@ document.getElementById('periodToggle').addEventListener('click', (e) => {
   document.querySelectorAll('#periodToggle button').forEach(b => b.classList.toggle('active', b === btn));
   buildBarChart();
 });
+
+(function initRange() {
+  const from = document.getElementById('rangeFrom'), to = document.getElementById('rangeTo');
+  const first = DATASETS.weekly[0].label;
+  from.min = to.min = first; from.max = to.max = TODAY_ISO;
+  from.value = addMonths(new Date(TODAY_ISO + 'T00:00:00Z'), -12).toISOString().slice(0, 10);
+  if (from.value < first) from.value = first;
+  to.value = TODAY_ISO;
+  document.getElementById('rangeToggle').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-range]');
+    if (!btn) return;
+    currentRange = btn.dataset.range;
+    document.querySelectorAll('#rangeToggle button').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('rangeCustom').hidden = currentRange !== 'custom';
+    buildBarChart();
+  });
+  [from, to].forEach(inp => inp.addEventListener('change', buildBarChart));
+  document.getElementById('trendToggle').addEventListener('click', (e) => {
+    showTrend = !showTrend;
+    e.currentTarget.setAttribute('aria-pressed', String(showTrend));
+    buildBarChart();
+  });
+})();
 
 buildBarChart();
 
