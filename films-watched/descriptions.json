@@ -204,6 +204,12 @@
    "tmdb_id": 99861,
    "year": 2015
   },
+  "avengers-doomsday": {
+   "desc": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
+   "title": "Avengers: Doomsday",
+   "tmdb_id": 1003596,
+   "year": 2026
+  },
   "barbie": {
    "desc": "Barbie and Ken are having the time of their lives in the colorful and seemingly perfect world of Barbie Land. However, when they get a chance to go to the real world, they soon discover the joys and perils of living among humans.",
    "title": "Barbie",
@@ -2571,5 +2577,5 @@
  },
  "misses": {},
  "source": "tmdb",
- "updated": "2026-12-15T19:07:39Z"
+ "updated": "2026-12-29T06:38:44Z"
 }
