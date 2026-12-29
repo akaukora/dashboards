@@ -50,6 +50,48 @@
           }
         },
         {
+          "id": "screentime",
+          "label": "Duolingo week (Screen Time)",
+          "help": "iPhone Settings → Screen Time → See all app & website activity → Week → Duolingo. Log the full Monday–Sunday week. The iPhone labels a week one day long (30 Nov – 7 Dec is Mon 30 Nov – Sun 6 Dec), so pick its Monday here. Used only for weeks Duolingo sends no report for, but logging every week lets the dashboard calibrate it.",
+          "kind": "csv_row",
+          "file": "duolingo/data/duolingo_screentime.csv",
+          "columns": [
+            "start",
+            "end",
+            "minutes"
+          ],
+          "key": "start",
+          "fields": [
+            {
+              "name": "start",
+              "label": "Week starting (Monday)",
+              "type": "date",
+              "default": "lastMonday",
+              "weekday": 1
+            },
+            {
+              "name": "end",
+              "type": "derived",
+              "from": "start",
+              "plusDays": 6
+            },
+            {
+              "name": "minutes",
+              "label": "Minutes",
+              "type": "number",
+              "min": 0,
+              "step": 1,
+              "required": true
+            }
+          ],
+          "summary": "{start} – {end}: {minutes} min",
+          "stale": {
+            "type": "interval",
+            "dateField": "end",
+            "days": 9
+          }
+        },
+        {
           "id": "score",
           "label": "Duolingo Score",
           "help": "From duome.eu/akaukora (press its refresh first), or the Duolingo app.",
