@@ -17,8 +17,8 @@
   --accent-pink-soft: #FCD4F4;
   --accent-amber: #B8752E;
   --accent-estimate: #748DA3;
-  --accent-class: #2a9dd1;  /* classroom: gallery --series-2 */
-  --accent-wd: #1F8A8A;
+  --accent-class: #1F4E79;  /* classroom: navy */
+  --accent-wd: #9FD3AE;     /* WordDive: pale tint of the Duolingo green */
   --shadow: 0 1px 2px rgba(28,36,32,0.04), 0 4px 16px rgba(28,36,32,0.05);
 }
 
@@ -38,8 +38,8 @@
     --accent-pink-soft: #3A2536;
     --accent-amber: #B8752E;
     --accent-estimate: #6FA3D6;
-    --accent-class: #2a9dd1;
-    --accent-wd: #4CC3C3;
+    --accent-class: #5B8DC9;
+    --accent-wd: #8CC79F;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
   }
 }
@@ -58,8 +58,8 @@
   --accent-pink-soft: #3A2536;
   --accent-amber: #B8752E;
   --accent-estimate: #6FA3D6;
-  --accent-class: #2a9dd1;
-  --accent-wd: #4CC3C3;
+  --accent-class: #5B8DC9;
+  --accent-wd: #8CC79F;
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
 }
 
@@ -1174,8 +1174,8 @@ function buildBarChart() {
   const color = cssVar(meta.colorVar) || meta.fallback;
   const mutedColor = cssVar('--ink-muted') || '#8B948E';
   const estColor = cssVar('--accent-estimate') || '#748DA3';
-  const classColor = cssVar('--accent-class') || '#2a9dd1';
-  const wdColor = cssVar('--accent-wd') || '#1F8A8A';
+  const classColor = cssVar('--accent-class') || '#1F4E79';
+  const wdColor = cssVar('--accent-wd') || '#9FD3AE';
 
   const isLevel = !!meta.isLevel;
   const periodWord = currentPeriod === 'weekly' ? 'week' : currentPeriod === 'monthly' ? 'month' : 'year';
@@ -1606,12 +1606,13 @@ function buildBarChart() {
       dStr += `${pen ? 'L' : 'M'}${px},${py} `;
       pen = true;
     });
-    const firstHit = svg.querySelector('.bar-hit');
+    // Drawn last so it sits on top of every column; it ignores the pointer,
+    // so the hover targets underneath still work.
     for (const cls of ['trend-halo', 'trend-line']) {
       const path = document.createElementNS(svgNS, "path");
       path.setAttribute("d", dStr.trim());
       path.setAttribute("class", cls);
-      svg.insertBefore(path, firstHit);
+      svg.appendChild(path);
     }
   }
 
