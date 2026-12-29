@@ -17,7 +17,7 @@
   --accent-pink-soft: #FCD4F4;
   --accent-amber: #B8752E;
   --accent-estimate: #748DA3;
-  --accent-class: #1F4E79;  /* classroom: navy */
+  --accent-class: #6B3E75;  /* classroom: plum */
   --accent-wd: #9FD3AE;     /* WordDive: pale tint of the Duolingo green */
   --shadow: 0 1px 2px rgba(28,36,32,0.04), 0 4px 16px rgba(28,36,32,0.05);
 }
@@ -38,7 +38,7 @@
     --accent-pink-soft: #3A2536;
     --accent-amber: #B8752E;
     --accent-estimate: #6FA3D6;
-    --accent-class: #5B8DC9;
+    --accent-class: #B48BC0;
     --accent-wd: #8CC79F;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
   }
@@ -58,7 +58,7 @@
   --accent-pink-soft: #3A2536;
   --accent-amber: #B8752E;
   --accent-estimate: #6FA3D6;
-  --accent-class: #5B8DC9;
+  --accent-class: #B48BC0;
   --accent-wd: #8CC79F;
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
 }
@@ -1174,7 +1174,7 @@ function buildBarChart() {
   const color = cssVar(meta.colorVar) || meta.fallback;
   const mutedColor = cssVar('--ink-muted') || '#8B948E';
   const estColor = cssVar('--accent-estimate') || '#748DA3';
-  const classColor = cssVar('--accent-class') || '#1F4E79';
+  const classColor = cssVar('--accent-class') || '#6B3E75';
   const wdColor = cssVar('--accent-wd') || '#9FD3AE';
 
   const isLevel = !!meta.isLevel;
@@ -1244,10 +1244,8 @@ function buildBarChart() {
         : (d[currentMetric] === null ? 0 : d[currentMetric])),
         ...(trend || []).filter(v => v !== null)) * 1.12 || 1);
 
-  // No gaps between weekly or monthly columns: with 100+ weeks the gaps were
-  // most of the visual noise. Years stay separated -- there are only a few.
-  const gap = currentPeriod === 'annual' ? 6 : 0;
-  const rx = gap ? 3 : 0;
+  const gap = currentPeriod === 'weekly' ? 1.5 : 6;
+  const rx = 3;
   const barW = Math.max(1, plotW / n - gap);
 
   function xLeft(i) { return padL + i * (plotW / n) + gap / 2; }
