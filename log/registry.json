@@ -46,7 +46,7 @@
           "stale": {
             "type": "interval",
             "dateField": "end",
-            "days": 9
+            "days": 7
           }
         },
         {
@@ -88,7 +88,7 @@
           "stale": {
             "type": "interval",
             "dateField": "end",
-            "days": 9
+            "days": 7
           }
         },
         {

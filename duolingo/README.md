@@ -64,15 +64,17 @@ start,end,minutes
 2026-11-23,2026-11-29,78
 ```
 
-WordDive weeks don't line up with Duolingo's Saturday-start weeks, so each
-row's minutes are spread evenly over its days on the dashboard, which makes
-the weekly split approximate (shown with `≈`).
+The dashboard's weeks run Monday to Sunday, the same as WordDive, Screen Time
+and the classes. Duolingo's report emails run Saturday to Friday, so the build
+spreads each email's figures evenly over its seven days and sums the days into
+Monday weeks — every Duolingo week is therefore a blend of two emails, and a
+week is only given a figure when all seven of its days are covered.
 
 `data/duolingo_screentime.csv` holds Duolingo minutes from iPhone Screen Time,
 in the same `start,end,minutes` form, one row per Monday-to-Sunday week. It's
-a fallback for weeks Duolingo sends no report email for: such a week takes its
-time from Screen Time when all seven of its days are covered, ahead of the
-league-score estimate (which still supplies the XP). Screen Time counts every
+a fallback for days no Duolingo report email covers: such a day takes its
+time from Screen Time, ahead of the league-score estimate (which still
+supplies the XP). Screen Time counts every
 minute the app is open, on the phone only, so once three weeks have both a
 report and Screen Time, the build scales Screen Time by their ratio; until
 then it's used as logged. Logging it every week, not only when an email is
@@ -84,9 +86,8 @@ classroom sessions in `offline_sessions.json` is the log page at
 GitHub works just as well. Either way the workflow below runs on the commit and
 rebuilds the dashboard within a minute or two.
 
-Note the two sources use different weekly grids (a league week ends about
-three days off from a report week), which is why league scores are never
-blended into a week that already has an email, and why they're labelled as
+League weeks end about three days off from a report week, so league scores
+are spread per day too, used only for days no email covers, and labelled as
 approximations. To refresh them, request a new data export from Duolingo
 (Settings → Privacy) and replace `data/league_weekly.json` — the format is
 one entry per league week: `window_start`, `window_end`, `xp`, `competition`.

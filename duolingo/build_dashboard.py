@@ -142,70 +142,102 @@ def screentime_scale(email_rows, st_days):
     return (rep / st if n >= MIN_CALIBRATION_WEEKS and st else None), n
 
 
-def merge_estimates(email_rows, league_rows, screentime_rows=()):
-    """Email-derived weeks are authoritative. For a week with no report email,
-    time comes from Screen Time if every day of it was logged (scaled to the
-    report's measure once calibrated), else from the league XP at the local
-    XP-per-minute rate; XP comes from the league score when there is one.
+def duolingo_days(email_rows, league_rows, screentime_rows=()):
+    """Duolingo minutes / XP / lessons per calendar day, with each day's source.
 
-    League weeks end ~3 days off the report week and Screen Time weeks run
-    Monday to Sunday, so neither is ever mixed into a week that has an email.
-    Computed at build time, not stored: a week reverts to the real email
-    figures the moment parse_duolingo.py picks that email up.
+    Report emails are authoritative: a report week's figures are spread evenly
+    over its seven days. A day no email covers takes its time from Screen Time
+    (scaled to the report's measure once calibrated), else from the league XP
+    at the local XP-per-minute rate; its XP comes from the league score. Built
+    per day so the dashboard can use Monday-to-Sunday weeks -- the weeks
+    WordDive, Screen Time and the classes run on -- even though Duolingo's own
+    reports run Saturday to Friday.
     """
-    rows = sorted(email_rows, key=lambda r: r["week_start"])
-    have = {r["week_start"] for r in rows}
-    if not rows:
-        return rows, 0
-    league = [
-        (_d(L["window_start"]), _d(L["window_end"]), L["xp"], L.get("competition", "leagues"))
-        for L in (league_rows or [])
-    ]
+    days = {}
+    for r in email_rows:
+        start = _d(r["week_start"])
+        m, x, l = r.get("minutes"), r.get("xp"), r.get("lessons")
+        if r.get("xp_missing"):
+            x = None
+        for i in range(7):
+            days[start + timedelta(days=i)] = {
+                "minutes": m / 7 if isinstance(m, (int, float)) else None,
+                "xp": x / 7 if isinstance(x, (int, float)) else None,
+                "lessons": l / 7 if isinstance(l, (int, float)) else None,
+                "src": "email",
+            }
+
     st_days = _per_day(screentime_rows)
-    scale, overlap = screentime_scale(rows, st_days)
-    last = max([w_end for _, w_end, _, _ in league] + list(st_days.keys()) or [_d(rows[-1]["week_start"])])
+    scale, overlap = screentime_scale(email_rows, st_days)
 
-    added = []
-    week = _d(rows[0]["week_start"])
-    while week <= last:
-        key = week.isoformat()
-        week_end = week + timedelta(days=6)
-        if key not in have:
-            best, best_ov = None, 0
-            for l_start, l_end, xp, comp in league:
-                ov = _overlap_days(week, week_end, l_start, l_end)
-                if ov > best_ov:
-                    best, best_ov = (l_start, l_end, xp, comp), ov
-            lg = best if best and best_ov >= MIN_OVERLAP_DAYS else None
-            st = _week_from_days(st_days, week)
-            if lg or st is not None:
-                row = {"week_start": key, "week_end": week_end.isoformat(),
-                       "minutes": None, "xp": None, "lessons": None, "estimated": True}
-                if lg:
-                    l_start, l_end, xp, comp = lg
-                    row.update(xp=xp, league_window=f"{l_start.isoformat()} to {l_end.isoformat()}",
-                               competition=comp)
-                if st is not None:
-                    row.update(minutes=round(st * (scale or 1.0)), time_source="screentime",
-                               screentime_minutes=round(st), screentime_scale=round(scale, 2) if scale else None)
-                elif lg:
-                    ratio = _local_xp_per_minute(week, rows)
-                    if ratio:
-                        row.update(minutes=round(lg[2] / ratio), time_source="league",
-                                   xp_per_min_used=round(ratio, 1))
-                row["source"] = "+".join(x for x in ("screentime" if st is not None else "", "league" if lg else "") if x)
-                added.append(row)
-        week += timedelta(days=7)
+    league_day = {}
+    for L in sorted(league_rows or [], key=lambda L: L["window_start"]):
+        a, b = _d(L["window_start"]), _d(L["window_end"])
+        n = (b - a).days + 1
+        ratio = _local_xp_per_minute(a, email_rows)
+        for i in range(n):
+            league_day[a + timedelta(days=i)] = {
+                "xp": L["xp"] / n, "ratio": ratio,
+                "window": f"{a.isoformat()} to {b.isoformat()}",
+                "competition": L.get("competition", "leagues")}
 
-    merged = sorted(rows + added, key=lambda r: r["week_start"])
+    first = min(days) if days else None
+    for day in sorted(set(st_days) | set(league_day)):
+        if day in days or (first and day < first):
+            continue
+        lg, st = league_day.get(day), st_days.get(day)
+        rec = {"minutes": None, "xp": lg["xp"] if lg else None, "lessons": None, "src": "estimate"}
+        if st is not None:
+            rec.update(minutes=st * (scale or 1.0), time_source="screentime", st_raw=st)
+        elif lg and lg["ratio"]:
+            rec.update(minutes=lg["xp"] / lg["ratio"], time_source="league", ratio=lg["ratio"])
+        if lg:
+            rec.update(window=lg["window"], competition=lg["competition"])
+        days[day] = rec
+
     print(f"Screen Time calibration: {overlap} overlapping week(s)" +
           (f", scale {scale:.2f}" if scale else f"; used as logged until {MIN_CALIBRATION_WEEKS}"))
-    return merged, len(added)
+    return days, scale
 
 
-# Kept for anything still importing the old name.
-def merge_league_estimates(email_rows, league_rows):
-    return merge_estimates(email_rows, league_rows)
+def monday_weeks(days, scale=None):
+    """Sum daily figures into Monday-to-Sunday weeks. A metric is known for a
+    week only when every day of it is (days before the first report count as
+    zero: that's before the course began), so a half-covered week shows as
+    "no figure" rather than an understated one."""
+    if not days:
+        return [], 0
+    first, last = min(days), max(days)
+    week = first - timedelta(days=first.weekday())
+    out, n_est = [], 0
+    while week <= last:
+        span = [week + timedelta(days=i) for i in range(7)]
+        recs = [days.get(d) for d in span]
+        if any(recs):
+            row = {"week_start": week.isoformat(), "week_end": span[-1].isoformat()}
+            for m in ("minutes", "xp", "lessons"):
+                vals = [0.0 if (r is None and d < first) else (r or {}).get(m) for d, r in zip(span, recs)]
+                row[m] = round(sum(vals)) if all(v is not None for v in vals) else None
+            est = [r for r in recs if r and r["src"] != "email"]
+            row["email_days"] = sum(1 for r in recs if r and r["src"] == "email")
+            row["estimated"] = bool(est)
+            if est:
+                n_est += 1
+                srcs = [r.get("time_source") for r in est]
+                row["time_source"] = "screentime" if "screentime" in srcs else ("league" if "league" in srcs else None)
+                if "screentime" in srcs:
+                    row["screentime_minutes"] = round(sum(r.get("st_raw", 0) for r in est))
+                    row["screentime_scale"] = round(scale, 2) if scale else None
+                ratios = [r["ratio"] for r in est if r.get("ratio")]
+                if ratios:
+                    row["xp_per_min_used"] = round(sum(ratios) / len(ratios), 1)
+                wins = [r["window"] for r in est if r.get("window")]
+                if wins:
+                    row["league_window"] = wins[0] if len(set(wins)) == 1 else f"{wins[0].split(' to ')[0]} to {wins[-1].split(' to ')[1]}"
+                    row["competition"] = next(r["competition"] for r in est if r.get("competition"))
+            out.append(row)
+        week += timedelta(days=7)
+    return out, n_est
 
 
 def main():
@@ -216,7 +248,9 @@ def main():
         with open(LEAGUE_PATH, encoding="utf-8") as f:
             league = json.load(f)
 
-    data, n_est = merge_estimates(data, league, read_period_csv(SCREENTIME_PATH))
+    last_email_end = max((r["week_end"] for r in data), default=None)
+    days, st_scale = duolingo_days(data, league, read_period_csv(SCREENTIME_PATH))
+    data, n_est = monday_weeks(days, st_scale)
 
     score_obs = []
     if os.path.exists(SCORE_PATH):
@@ -229,6 +263,7 @@ def main():
             offline = sorted(json.load(f), key=lambda o: o["date"])
 
     template = open(TEMPLATE_PATH, encoding="utf-8").read()
+    template = template.replace("__LAST_EMAIL_END__", json.dumps(last_email_end))
     template = template.replace("__OFFLINE_JSON__", json.dumps(offline, ensure_ascii=False))
     worddive = []
     if os.path.exists(WORDDIVE_PATH):
@@ -259,7 +294,7 @@ def main():
         f.write(out)
     scored = sum(1 for o in score_obs if o.get("score") is not None)
     print(f"Wrote {OUT_PATH} with {len(data)} weeks "
-          f"({len(data) - n_est} from emails, {n_est} estimated from Screen Time or league scores); "
+          f"({len(data) - n_est} from emails, {n_est} with days estimated from Screen Time or league scores; Monday-to-Sunday weeks); "
           f"{len(score_obs)} position observation(s), {scored} with a Score; "
           f"{len(offline)} classroom session(s); {len(worddive)} WordDive period(s).")
 
