@@ -16,13 +16,13 @@
   --ink-secondary: #4B5750;
   --ink-muted: #8B948E;
   --accent-green: #004722;
-  --accent-sage: #436F4C;
+  --accent-sage: #00913a;   /* Duolingo: gallery --accent-data */
   --accent-pink: #C2409A;
   --accent-pink-fill: #FFA1E7;
   --accent-pink-soft: #FCD4F4;
   --accent-amber: #B8752E;
   --accent-estimate: #748DA3;
-  --accent-class: #004722;
+  --accent-class: #2a9dd1;  /* classroom: gallery --series-2 */
   --accent-wd: #1F8A8A;
   --shadow: 0 1px 2px rgba(28,36,32,0.04), 0 4px 16px rgba(28,36,32,0.05);
 }
@@ -37,13 +37,13 @@
     --ink-secondary: #B7C2BC;
     --ink-muted: #7C8983;
     --accent-green: #6FDC9C;
-    --accent-sage: #A9BFB2;
+    --accent-sage: #00a83f;
     --accent-pink: #FFA1E7;
     --accent-pink-fill: #FFA1E7;
     --accent-pink-soft: #3A2536;
     --accent-amber: #B8752E;
     --accent-estimate: #6FA3D6;
-    --accent-class: #6FDC9C;
+    --accent-class: #2a9dd1;
     --accent-wd: #4CC3C3;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
   }
@@ -57,13 +57,13 @@
   --ink-secondary: #B7C2BC;
   --ink-muted: #7C8983;
   --accent-green: #6FDC9C;
-  --accent-sage: #A9BFB2;
+  --accent-sage: #00a83f;
   --accent-pink: #FFA1E7;
   --accent-pink-fill: #FFA1E7;
   --accent-pink-soft: #3A2536;
   --accent-amber: #B8752E;
   --accent-estimate: #6FA3D6;
-  --accent-class: #6FDC9C;
+  --accent-class: #2a9dd1;
   --accent-wd: #4CC3C3;
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
 }
@@ -150,6 +150,14 @@ h1 {
 .kpi .value.pink { color: var(--accent-pink); }
 .kpi .value.muted { color: var(--ink-secondary); }
 .kpi .sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; }
+.kpi .strong { font-size: 13px; font-weight: 600; color: var(--ink-secondary); margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.kpi .value { display: flex; align-items: baseline; gap: 8px; }
+.kpi .value .v { white-space: nowrap; }
+@media (max-width: 720px) { .kpi .value { font-size: 22px; gap: 6px; } }
+.kpi .dir { font-size: 15px; font-weight: 600; font-family: "Work Sans", sans-serif; }
+.kpi .dir.up { color: var(--accent-green); }
+.kpi .dir.down { color: var(--accent-pink); }
+.kpi .dir.same { color: var(--ink-muted); }
 /* Latest week: one box per source, filled when that week's data is in,
    half-filled when only part of it is (estimate or part-week log), empty
    when there's nothing -- no data, or zero minutes. */
@@ -252,7 +260,7 @@ h1 {
 .legend-item[hidden], [hidden] { display: none !important; }
 .swatch { width: 11px; height: 11px; border-radius: 2.5px; display: inline-block; flex: none; }
 .swatch-est {
-  background: var(--accent-estimate);
+  background: var(--accent-sage);
   background-image: repeating-linear-gradient(45deg,
     rgba(255,255,255,0.55) 0 1.6px, rgba(255,255,255,0) 1.6px 3.6px);
 }
@@ -417,7 +425,7 @@ footer a { color: inherit; }
   <header>
     <div>
       <h1>French studies progress</h1>
-      <p class="subtitle">Duolingo time, XP and lessons alongside classroom hours at the Institut français — by week, month or year.</p>
+      <p class="subtitle">Time spent on French — Duolingo, WordDive and classes at the Institut français — by week, month or year.</p>
     </div>
     <div class="streak-badge" id="rangeBadge">—</div>
   </header>
@@ -429,10 +437,10 @@ footer a { color: inherit; }
       <div class="chart-head">
         <div>
           <h2 id="chartTitle">Time per week</h2>
-          <p class="card-sub" id="chartSub">Time spent learning, by report week</p>
+          <p class="card-sub" id="chartSub">Time spent learning, by week (Monday–Sunday)</p>
           <div class="chart-legend" id="chartLegend" hidden>
-            <span class="legend-item"><span class="swatch swatch-solid" id="swatchSolid"></span>from report email</span>
-            <span class="legend-item"><span class="swatch swatch-est"></span>estimated (no report email)</span>
+            <span class="legend-item"><span class="swatch swatch-solid" id="swatchSolid"></span>Duolingo (weekly email)</span>
+            <span class="legend-item"><span class="swatch swatch-est"></span>Duolingo, estimated (no email)</span>
             <span class="legend-item"><span class="swatch swatch-none"></span>no data</span>
             <span class="legend-item"><span class="swatch swatch-wd"></span>WordDive</span>
             <span class="legend-item"><span class="swatch swatch-class"></span>classroom course</span>
@@ -500,14 +508,14 @@ footer a { color: inherit; }
   </div>
 
   <footer>
-    <strong>Sources.</strong> Duolingo weekly progress emails — time, XP and lessons per week.
-    <span class="swatch swatch-est" style="vertical-align:-1px"></span> Hatched bars are weeks with no
-    email: time from iPhone Screen Time where a whole week was logged (scaled to Duolingo's own measure
-    once enough weeks have both), otherwise from the XP in the league scores of the account data
-    export. WordDive study report —
-    <span class="swatch swatch-wd" style="vertical-align:-1px"></span> minutes logged by hand,
-    spread evenly over the days of each logged week, so a week's split across
-    the Saturday-start weeks here is approximate. Institut français course records —
+    <strong>Sources.</strong> Weeks run Monday to Sunday. Duolingo weekly progress emails — time, XP
+    and lessons; Duolingo's own weeks run Saturday to Friday, so each email is spread evenly over its
+    days and lands in two of the weeks here.
+    <span class="swatch swatch-est" style="vertical-align:-1px"></span> Hatched bars are weeks with days
+    no email covers: time from iPhone Screen Time (scaled to Duolingo's own measure once enough weeks
+    have both), otherwise from the XP in the league scores of the account data export. WordDive study
+    report — <span class="swatch swatch-wd" style="vertical-align:-1px"></span> minutes logged by hand
+    per Monday–Sunday week. Institut français course records —
     <span class="swatch swatch-class" style="vertical-align:-1px"></span> classroom hours, stacked on
     the weekly time rather than mixed into it. Score and unit readings from the Duolingo app and
     duome.eu/akaukora.
@@ -519,13 +527,13 @@ footer a { color: inherit; }
 <div class="tooltip" id="tooltip"></div>
 
 <script>
-const DATA = [{"week_start": "2024-08-03", "week_end": "2024-08-09", "minutes": 19, "xp": 0, "lessons": 2, "sent_date": "2024-08-10", "subject": "📆 Your first progress report is ready", "xp_missing": true, "streak": 2}, {"week_start": "2024-08-10", "week_end": "2024-08-16", "minutes": 49, "xp": 120, "lessons": 5, "sent_date": "2024-08-17", "subject": "🏁 You made progress! See your stats:", "streak": 5}, {"week_start": "2024-08-17", "week_end": "2024-08-23", "minutes": 21, "xp": 147, "lessons": 5, "sent_date": "2024-08-24", "subject": "🏁 You made progress! See your stats:", "streak": 5}, {"week_start": "2024-08-24", "week_end": "2024-08-30", "minutes": 31, "xp": 210, "lessons": 8, "sent_date": "2024-08-31", "subject": "💪 Did you beat last week? See your stats:", "streak": 11}, {"week_start": "2024-08-31", "week_end": "2024-09-06", "minutes": 36, "xp": 274, "lessons": 10, "sent_date": "2024-09-07", "subject": "🏁 You made progress! See your stats:", "streak": 15}, {"week_start": "2024-09-07", "week_end": "2024-09-13", "minutes": 19, "xp": 160, "lessons": 8, "sent_date": "2024-09-14", "subject": "📆 This week’s stats are in", "streak": 15}, {"week_start": "2024-09-14", "week_end": "2024-09-20", "minutes": 41, "xp": 542, "lessons": 18, "sent_date": "2024-09-21", "subject": "🏁 You made progress! See your stats:", "streak": 20}, {"week_start": "2024-09-21", "week_end": "2024-09-27", "minutes": 5, "xp": 75, "lessons": 3, "sent_date": "2024-09-28", "subject": "📈 Your progress report is ready", "streak": 1}, {"week_start": "2024-09-28", "week_end": "2024-10-04", "minutes": 39, "xp": 641, "lessons": 14, "sent_date": "2024-10-05", "subject": "🏁 You made progress! See your stats:", "streak": 2}, {"week_start": "2024-10-05", "week_end": "2024-10-11", "minutes": 4, "xp": 30, "lessons": 1, "sent_date": "2024-10-12", "subject": "📈 Your progress report is ready"}, {"week_start": "2024-10-12", "week_end": "2024-10-18", "minutes": 60, "xp": 621, "lessons": null, "estimated": true, "league_window": "2024-10-12 to 2024-10-18", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.4, "source": "league"}, {"week_start": "2024-10-19", "week_end": "2024-10-25", "minutes": 523, "xp": 0, "lessons": 160, "sent_date": "2024-10-26", "subject": "📈 Your progress report is ready", "xp_missing": true, "streak": 7}, {"week_start": "2024-10-26", "week_end": "2024-11-01", "minutes": 536, "xp": 6077, "lessons": 155, "sent_date": "2024-11-02", "subject": "💪 Did you beat last week? See your stats:", "streak": 13}, {"week_start": "2024-11-02", "week_end": "2024-11-08", "minutes": 612, "xp": 6431, "lessons": 144, "sent_date": "2024-11-09", "subject": "💪 Did you beat last week? See your stats:", "streak": 21}, {"week_start": "2024-11-09", "week_end": "2024-11-15", "minutes": 883, "xp": 6949, "lessons": 181, "sent_date": "2024-11-16", "subject": "🏁 You made progress! See your stats:", "streak": 27}, {"week_start": "2024-11-16", "week_end": "2024-11-22", "minutes": 670, "xp": 7635, "lessons": 146, "sent_date": "2024-11-23", "subject": "🏁 You made progress! See your stats:", "streak": 34}, {"week_start": "2024-11-23", "week_end": "2024-11-29", "minutes": 520, "xp": 5350, "lessons": 91, "sent_date": "2024-11-30", "subject": "📝 This week’s stats are in", "streak": 41}, {"week_start": "2024-11-30", "week_end": "2024-12-06", "minutes": 249, "xp": 3280, "lessons": 53, "sent_date": "2024-12-07", "subject": "📖 This week’s stats are in", "streak": 48}, {"week_start": "2024-12-07", "week_end": "2024-12-13", "minutes": 392, "xp": 5704, "lessons": 86, "sent_date": "2024-12-14", "subject": "💪 Did you beat last week? See your stats:", "streak": 55}, {"week_start": "2024-12-14", "week_end": "2024-12-20", "minutes": 153, "xp": 1918, "lessons": 35, "sent_date": "2024-12-21", "subject": "📬 This week’s stats are in", "streak": 62}, {"week_start": "2024-12-21", "week_end": "2024-12-27", "minutes": 150, "xp": 881, "lessons": 23, "sent_date": "2024-12-28", "subject": "📈 This week’s stats are in", "streak": 69}, {"week_start": "2024-12-28", "week_end": "2025-01-03", "minutes": 167, "xp": 1394, "lessons": 28, "sent_date": "2025-01-04", "subject": "🏁 You made progress! See your stats:", "streak": 76}, {"week_start": "2025-01-04", "week_end": "2025-01-10", "minutes": 107, "xp": 520, "lessons": 13, "sent_date": "2025-01-11", "subject": "📈 This week’s stats are in", "streak": 83}, {"week_start": "2025-01-11", "week_end": "2025-01-17", "minutes": 114, "xp": 1158, "lessons": 21, "sent_date": "2025-01-18", "subject": "💪 Did you beat last week? See your stats:", "streak": 90}, {"week_start": "2025-01-18", "week_end": "2025-01-24", "minutes": 81, "xp": 620, "lessons": 13, "sent_date": "2025-01-25", "subject": "🗞 This week’s stats are in", "streak": 97}, {"week_start": "2025-01-25", "week_end": "2025-01-31", "minutes": 106, "xp": 601, "lessons": 14, "sent_date": "2025-02-01", "subject": "📝 This week’s stats are in", "streak": 104}, {"week_start": "2025-02-01", "week_end": "2025-02-07", "minutes": 60, "xp": 648, "lessons": 12, "sent_date": "2025-02-08", "subject": "💪 Did you beat last week? See your stats:", "streak": 111}, {"week_start": "2025-02-08", "week_end": "2025-02-14", "minutes": 44, "xp": 377, "lessons": 9, "sent_date": "2025-02-15", "subject": "📝 Your progress report is ready", "streak": 118}, {"week_start": "2025-02-15", "week_end": "2025-02-21", "minutes": 87, "xp": 583, "lessons": 13, "sent_date": "2025-02-22", "subject": "💪 Did you beat last week? See your stats:", "streak": 125}, {"week_start": "2025-02-22", "week_end": "2025-02-28", "minutes": 129, "xp": 992, "lessons": 20, "sent_date": "2025-03-01", "subject": "🏁 You made progress! See your stats:", "streak": 133}, {"week_start": "2025-03-01", "week_end": "2025-03-07", "minutes": 155, "xp": 1512, "lessons": 24, "sent_date": "2025-03-08", "subject": "🏁 You made progress! See your stats:", "streak": 139}, {"week_start": "2025-03-08", "week_end": "2025-03-14", "minutes": 112, "xp": 828, "lessons": 16, "sent_date": "2025-03-15", "subject": "📈 Your progress report is ready", "streak": 146}, {"week_start": "2025-03-15", "week_end": "2025-03-21", "minutes": 85, "xp": 680, "lessons": 13, "sent_date": "2025-03-22", "subject": "📆 Your progress report is ready", "streak": 153}, {"week_start": "2025-03-22", "week_end": "2025-03-28", "minutes": 96, "xp": 512, "lessons": 12, "sent_date": "2025-03-29", "subject": "📬 This week’s stats are in", "streak": 160}, {"week_start": "2025-03-29", "week_end": "2025-04-04", "minutes": 142, "xp": 1348, "lessons": 22, "sent_date": "2025-04-05", "subject": "Progress report! You did great 🥰", "streak": 165}, {"week_start": "2025-04-05", "week_end": "2025-04-11", "minutes": 76, "xp": 678, "lessons": 12, "sent_date": "2025-04-12", "subject": "Antti, your French progress can’t be stopped!", "streak": 172}, {"week_start": "2025-04-12", "week_end": "2025-04-18", "minutes": 105, "xp": 816, "lessons": 16, "sent_date": "2025-04-19", "subject": "Antti, your French progress can’t be stopped!", "streak": 179}, {"week_start": "2025-04-19", "week_end": "2025-04-25", "minutes": 143, "xp": 1114, "lessons": 26, "sent_date": "2025-04-26", "subject": "Progress report! You did great 🥰", "streak": 186}, {"week_start": "2025-04-26", "week_end": "2025-05-02", "minutes": 199, "xp": 2052, "lessons": 33, "sent_date": "2025-05-03", "subject": "👀 Duo sees you with that French progress!", "streak": 193}, {"week_start": "2025-05-03", "week_end": "2025-05-09", "minutes": 88, "xp": 523, "lessons": 14, "sent_date": "2025-05-10", "subject": "Progress report! You did great 🥰", "streak": 200}, {"week_start": "2025-05-10", "week_end": "2025-05-16", "minutes": 71, "xp": 470, "lessons": 10, "sent_date": "2025-05-17", "subject": "Progress report! You did great 🥰", "streak": 206}, {"week_start": "2025-05-17", "week_end": "2025-05-23", "minutes": 87, "xp": 1283, "lessons": 21, "sent_date": "2025-05-24", "subject": "👀 Duo sees you with that French progress!", "streak": 213}, {"week_start": "2025-05-24", "week_end": "2025-05-30", "minutes": 104, "xp": 1043, "lessons": 19, "sent_date": "2025-05-31", "subject": "Antti, your French progress can’t be stopped!", "streak": 219}, {"week_start": "2025-05-31", "week_end": "2025-06-06", "minutes": 58, "xp": 456, "lessons": 9, "sent_date": "2025-06-07", "subject": "📆 Weekly insights unlocked", "streak": 227}, {"week_start": "2025-06-07", "week_end": "2025-06-13", "minutes": 56, "xp": 330, "lessons": 8, "sent_date": "2025-06-14", "subject": "📈 On track this week?", "streak": 233}, {"week_start": "2025-06-14", "week_end": "2025-06-20", "minutes": 52, "xp": 447, "lessons": 10, "sent_date": "2025-06-21", "subject": "👀 Did you beat last week?", "streak": 240}, {"week_start": "2025-06-21", "week_end": "2025-06-27", "minutes": 141, "xp": 959, "lessons": 18, "sent_date": "2025-06-28", "subject": "🫣 Antti, did you make progress?", "streak": 247}, {"week_start": "2025-06-28", "week_end": "2025-07-04", "minutes": 133, "xp": 1619, "lessons": 23, "sent_date": "2025-07-05", "subject": "👀 Duo sees you with that French progress!", "streak": 254}, {"week_start": "2025-07-05", "week_end": "2025-07-11", "minutes": 98, "xp": 1059, "lessons": 20, "sent_date": "2025-07-12", "subject": "Progress report! You did great 🥰", "streak": 261}, {"week_start": "2025-07-12", "week_end": "2025-07-18", "minutes": 153, "xp": 1593, "lessons": 26, "sent_date": "2025-07-19", "subject": "Antti, your French progress can’t be stopped!", "streak": 269}, {"week_start": "2025-07-19", "week_end": "2025-07-25", "minutes": 86, "xp": 687, "lessons": 16, "sent_date": "2025-07-26", "subject": "Progress report! You did great 🥰", "streak": 275}, {"week_start": "2025-07-26", "week_end": "2025-08-01", "minutes": 76, "xp": 570, "lessons": 12, "sent_date": "2025-08-02", "subject": "👀 Duo sees you with that French progress!", "streak": 282}, {"week_start": "2025-08-02", "week_end": "2025-08-08", "minutes": 6, "xp": 44, "lessons": 3, "sent_date": "2025-08-09", "subject": "Weekly stats! Uh oh, you missed 6 days 📉"}, {"week_start": "2025-08-09", "week_end": "2025-08-15", "minutes": 174, "xp": 1554, "lessons": 28, "sent_date": "2025-08-16", "subject": "Progress report! You did great 🥰", "streak": 295}, {"week_start": "2025-08-16", "week_end": "2025-08-22", "minutes": 201, "xp": 1790, "lessons": 33, "sent_date": "2025-08-23", "subject": "👀 Duo sees you with that French progress!", "streak": 302}, {"week_start": "2025-08-23", "week_end": "2025-08-29", "minutes": 170, "xp": 2703, "lessons": 34, "sent_date": "2025-08-30", "subject": "Antti, your French progress can’t be stopped!", "streak": 309}, {"week_start": "2025-08-30", "week_end": "2025-09-05", "minutes": 113, "xp": 876, "lessons": 17, "sent_date": "2025-09-06", "subject": "Antti, your French progress can’t be stopped!", "streak": 316}, {"week_start": "2025-09-06", "week_end": "2025-09-12", "minutes": 125, "xp": 1332, "lessons": 23, "sent_date": "2025-09-13", "subject": "Progress report! You did great 🥰", "streak": 323}, {"week_start": "2025-09-13", "week_end": "2025-09-19", "minutes": 83, "xp": 919, "lessons": 16, "sent_date": "2025-09-20", "subject": "👀 Duo sees you with that French progress!", "streak": 330}, {"week_start": "2025-09-20", "week_end": "2025-09-26", "minutes": 109, "xp": 1527, "lessons": 21, "sent_date": "2025-09-27", "subject": "Progress report! You did great 🥰", "streak": 337}, {"week_start": "2025-09-27", "week_end": "2025-10-03", "minutes": 89, "xp": 1071, "lessons": 15, "sent_date": "2025-10-04", "subject": "Antti, your French progress can’t be stopped!", "streak": 344}, {"week_start": "2025-10-04", "week_end": "2025-10-10", "minutes": 68, "xp": 828, "lessons": 13, "sent_date": "2025-10-11", "subject": "Progress report! You did great 🥰", "streak": 350}, {"week_start": "2025-10-11", "week_end": "2025-10-17", "minutes": 90, "xp": 590, "lessons": 14, "sent_date": "2025-10-18", "subject": "👀 Duo sees you with that French progress!", "streak": 357}, {"week_start": "2025-10-18", "week_end": "2025-10-24", "minutes": 98, "xp": 935, "lessons": 16, "sent_date": "2025-10-25", "subject": "Antti, your French progress can’t be stopped!", "streak": 364}, {"week_start": "2025-10-25", "week_end": "2025-10-31", "minutes": 112, "xp": 928, "lessons": 18, "sent_date": "2025-11-01", "subject": "👀 Duo sees you with that French progress!", "streak": 371}, {"week_start": "2025-11-01", "week_end": "2025-11-07", "minutes": 107, "xp": 997, "lessons": 19, "sent_date": "2025-11-08", "subject": "Antti, your French progress can't be stopped!"}, {"week_start": "2025-11-08", "week_end": "2025-11-14", "minutes": 184, "xp": 1948, "lessons": 33, "sent_date": "2025-11-15", "subject": "Progress report! You did great 🥰", "streak": 384}, {"week_start": "2025-11-15", "week_end": "2025-11-21", "minutes": 117, "xp": 1315, "lessons": 21, "sent_date": "2025-11-22", "subject": "Antti, your French progress can’t be stopped!", "streak": 391}, {"week_start": "2025-11-22", "week_end": "2025-11-28", "minutes": 186, "xp": 1697, "lessons": 28, "sent_date": "2025-11-29", "subject": "Antti, your French progress can’t be stopped!", "streak": 398}, {"week_start": "2025-11-29", "week_end": "2025-12-05", "minutes": 88, "xp": 966, "lessons": 17, "sent_date": "2025-12-06", "subject": "👀 Duo sees you with that French progress!", "streak": 405}, {"week_start": "2025-12-06", "week_end": "2025-12-12", "minutes": 180, "xp": 1860, "lessons": 32, "sent_date": "2025-12-13", "subject": "🤩 Your French progress!!!", "streak": 412}, {"week_start": "2025-12-13", "week_end": "2025-12-19", "minutes": 197, "xp": 2106, "lessons": null, "estimated": true, "league_window": "2025-12-15 to 2025-12-21", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.7, "source": "league"}, {"week_start": "2025-12-20", "week_end": "2025-12-26", "minutes": 154, "xp": 1753, "lessons": 27, "sent_date": "2025-12-27", "subject": "📈 Whoa, Antti… Look at all that French progress!", "streak": 426}, {"week_start": "2025-12-27", "week_end": "2026-01-02", "minutes": 99, "xp": 1495, "lessons": 24, "sent_date": "2026-01-03", "subject": "🚀 French progress unlocked", "streak": 434}, {"week_start": "2026-01-03", "week_end": "2026-01-09", "minutes": 141, "xp": 1680, "lessons": 26, "sent_date": "2026-01-10", "subject": "🚀 French progress unlocked", "streak": 440}, {"week_start": "2026-01-10", "week_end": "2026-01-16", "minutes": 64, "xp": 696, "lessons": null, "estimated": true, "league_window": "2026-01-13 to 2026-01-19", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.9, "source": "league"}, {"week_start": "2026-01-17", "week_end": "2026-01-23", "minutes": 154, "xp": 1672, "lessons": null, "estimated": true, "league_window": "2026-01-19 to 2026-01-25", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.9, "source": "league"}, {"week_start": "2026-01-24", "week_end": "2026-01-30", "minutes": 159, "xp": 1691, "lessons": 27, "sent_date": "2026-01-31", "subject": "Antti, stop showing off. Or don’t 😊", "streak": 460}, {"week_start": "2026-01-31", "week_end": "2026-02-06", "minutes": 110, "xp": 1181, "lessons": 23, "sent_date": "2026-02-07", "subject": "🤯 Your French stats? Just wow.", "streak": 467}, {"week_start": "2026-02-07", "week_end": "2026-02-13", "minutes": 76, "xp": 840, "lessons": null, "estimated": true, "league_window": "2026-02-09 to 2026-02-15", "competition": "leagues", "time_source": "league", "xp_per_min_used": 11.1, "source": "league"}, {"week_start": "2026-02-14", "week_end": "2026-02-20", "minutes": 117, "xp": 945, "lessons": 17, "sent_date": "2026-02-21", "subject": "You’re crushing French ✨", "streak": 482}, {"week_start": "2026-02-21", "week_end": "2026-02-27", "minutes": 112, "xp": 1639, "lessons": 21, "sent_date": "2026-02-28", "subject": "🤩 Your French progress!!!", "streak": 488}, {"week_start": "2026-02-28", "week_end": "2026-03-06", "minutes": 198, "xp": 2111, "lessons": null, "estimated": true, "league_window": "2026-03-02 to 2026-03-08", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.7, "source": "league"}, {"week_start": "2026-03-07", "week_end": "2026-03-13", "minutes": 137, "xp": 1462, "lessons": null, "estimated": true, "league_window": "2026-03-09 to 2026-03-15", "competition": "leagues", "time_source": "league", "xp_per_min_used": 10.7, "source": "league"}, {"week_start": "2026-03-14", "week_end": "2026-03-20", "minutes": 172, "xp": 1632, "lessons": 31, "sent_date": "2026-03-21", "subject": "💪 Crushing it, one French lesson at a time", "streak": 509}, {"week_start": "2026-03-21", "week_end": "2026-03-27", "minutes": 148, "xp": 1730, "lessons": 25, "sent_date": "2026-03-28", "subject": "🤯 Your French stats? Just wow.", "streak": 516}, {"week_start": "2026-03-28", "week_end": "2026-04-03", "minutes": 153, "xp": 2081, "lessons": 31, "sent_date": "2026-04-04", "subject": "🚀 French progress unlocked", "streak": 523}, {"week_start": "2026-04-04", "week_end": "2026-04-10", "minutes": 103, "xp": 1088, "lessons": 19, "sent_date": "2026-04-11", "subject": "📈 Whoa, ‎Antti‎… Look at all that French progress!", "streak": 531}, {"week_start": "2026-04-11", "week_end": "2026-04-17", "minutes": 145, "xp": 2009, "lessons": 34, "sent_date": "2026-04-18", "subject": "Someone’s 👏 been 👏 busy 👏", "streak": 537}, {"week_start": "2026-04-18", "week_end": "2026-04-24", "minutes": 82, "xp": 684, "lessons": 18, "sent_date": "2026-04-25", "subject": "Gold star for ‎Antti‎ ⭐", "streak": 543}, {"week_start": "2026-04-25", "week_end": "2026-05-01", "minutes": 62, "xp": 487, "lessons": 14, "sent_date": "2026-05-02", "subject": "Gold star for ‎Antti‎ ⭐", "streak": 549}, {"week_start": "2026-05-02", "week_end": "2026-05-08", "minutes": 62, "xp": 813, "lessons": 16, "sent_date": "2026-05-09", "subject": "😭 Keep this up and Duo might happy-cry", "streak": 556}, {"week_start": "2026-05-09", "week_end": "2026-05-15", "minutes": 77, "xp": 885, "lessons": 19, "sent_date": "2026-05-16", "subject": "You’re crushing French ✨", "streak": 563}, {"week_start": "2026-05-16", "week_end": "2026-05-22", "minutes": 69, "xp": 708, "lessons": 16, "sent_date": "2026-05-23", "subject": "French? Nailed it ✔️", "streak": 570}, {"week_start": "2026-05-23", "week_end": "2026-05-29", "minutes": 47, "xp": 1051, "lessons": 15, "sent_date": "2026-05-30", "subject": "Weekly French results are in. Nice work 🎉", "streak": 576}, {"week_start": "2026-05-30", "week_end": "2026-06-05", "minutes": 51, "xp": 573, "lessons": 12, "sent_date": "2026-06-06", "subject": "🚀 French progress unlocked", "streak": 582}, {"week_start": "2026-06-06", "week_end": "2026-06-12", "minutes": 84, "xp": 1330, "lessons": 21, "sent_date": "2026-06-13", "subject": "📈 Whoa, ‎Antti‎… Look at all that French progress!", "streak": 589}, {"week_start": "2026-06-13", "week_end": "2026-06-19", "minutes": 104, "xp": 924, "lessons": 19, "sent_date": "2026-06-20", "subject": "🚀 French progress unlocked", "streak": 596}, {"week_start": "2026-06-20", "week_end": "2026-06-26", "minutes": 233, "xp": 3181, "lessons": 44, "sent_date": "2026-06-27", "subject": "📈 You’re making serious French progress", "streak": 603}, {"week_start": "2026-06-27", "week_end": "2026-07-03", "minutes": 245, "xp": 3985, "lessons": 52, "sent_date": "2026-07-04", "subject": "🤩 Your French progress!!!", "streak": 610}, {"week_start": "2026-07-04", "week_end": "2026-07-10", "minutes": 193, "xp": 3286, "lessons": 44, "sent_date": "2026-07-11", "subject": "📈 You’re making serious French progress", "streak": 617}, {"week_start": "2026-07-11", "week_end": "2026-07-17", "minutes": 84, "xp": 1126, "lessons": null, "estimated": true, "league_window": "2026-07-13 to 2026-07-19", "competition": "leagues", "time_source": "league", "xp_per_min_used": 13.5, "source": "league"}, {"week_start": "2026-07-18", "week_end": "2026-07-24", "minutes": 122, "xp": 1828, "lessons": 32, "sent_date": "2026-07-25", "subject": "😭 Keep this up and Duo might happy-cry", "streak": 631}, {"week_start": "2026-07-25", "week_end": "2026-07-31", "minutes": 101, "xp": 1380, "lessons": 23, "sent_date": "2026-08-01", "subject": "You’re in your French era ✨", "streak": 639}, {"week_start": "2026-08-01", "week_end": "2026-08-07", "minutes": 62, "xp": 823, "lessons": 12, "sent_date": "2026-08-08", "subject": "Someone’s 👏 been 👏 busy 👏", "streak": 645}, {"week_start": "2026-08-08", "week_end": "2026-08-14", "minutes": 34, "xp": 287, "lessons": 8, "sent_date": "2026-08-15", "subject": "Duo’s impressed. That’s rare 👀", "streak": 653}, {"week_start": "2026-08-15", "week_end": "2026-08-21", "minutes": 54, "xp": 484, "lessons": 11, "sent_date": "2026-08-22", "subject": "💪 French stats looking strong", "streak": 660}, {"week_start": "2026-08-22", "week_end": "2026-08-28", "minutes": 53, "xp": 446, "lessons": 10, "sent_date": "2026-08-29", "subject": "Duo’s impressed. That’s rare 👀", "streak": 667}, {"week_start": "2026-08-29", "week_end": "2026-09-04", "minutes": 126, "xp": 1658, "lessons": null, "estimated": true, "league_window": "2026-08-31 to 2026-09-06", "competition": "leagues", "time_source": "league", "xp_per_min_used": 13.1, "source": "league"}, {"week_start": "2026-09-05", "week_end": "2026-09-11", "minutes": 107, "xp": 1561, "lessons": 23, "sent_date": "2026-09-12", "subject": "Duo’s impressed. That’s rare 👀", "streak": 680}, {"week_start": "2026-09-12", "week_end": "2026-09-18", "minutes": 110, "xp": 1771, "lessons": 27, "sent_date": "2026-09-19", "subject": "‎Antti‎, stop showing off. Or don’t 😊", "streak": 687}, {"week_start": "2026-09-19", "week_end": "2026-09-25", "minutes": 91, "xp": 1168, "lessons": 26, "sent_date": "2026-09-26", "subject": "Someone’s 👏 been 👏 busy 👏", "streak": 694}, {"week_start": "2026-09-26", "week_end": "2026-10-02", "minutes": 101, "xp": 1421, "lessons": 29, "sent_date": "2026-10-03", "subject": "Weekly French results are in. Nice work 🎉", "streak": 701}, {"week_start": "2026-10-03", "week_end": "2026-10-09", "minutes": 161, "xp": 898, "lessons": 25, "sent_date": "2026-10-09", "subject": "You’re crushing French ✨", "streak": 708, "week_snapped": "reported 2026-10-02 to 2026-10-08; Duolingo sent this one report on a Friday"}, {"week_start": "2026-10-10", "week_end": "2026-10-16", "minutes": 122, "xp": 1579, "lessons": 31, "sent_date": "2026-10-17", "subject": "📈 Whoa, ‎Antti‎… Look at all that French progress!", "streak": 715}, {"week_start": "2026-10-17", "week_end": "2026-10-23", "minutes": 99, "xp": 1280, "lessons": null, "estimated": true, "league_window": "2026-10-19 to 2026-10-25", "competition": "leagues", "time_source": "league", "xp_per_min_used": 12.9, "source": "league"}, {"week_start": "2026-10-24", "week_end": "2026-10-30", "minutes": 37, "xp": 479, "lessons": null, "estimated": true, "league_window": "2026-10-27 to 2026-11-02", "competition": "leagues", "time_source": "league", "xp_per_min_used": 12.9, "source": "league"}, {"week_start": "2026-10-31", "week_end": "2026-11-06", "minutes": 35, "xp": 407, "lessons": 10, "sent_date": "2026-11-07", "subject": "‎Antti‎, you’re crushing French ✨", "streak": 736}, {"week_start": "2026-11-07", "week_end": "2026-11-13", "minutes": 94, "xp": 1549, "lessons": 26, "sent_date": "2026-11-14", "subject": "👏 ‎Antti‎, you leveled up your learning this week!", "streak": 741}, {"week_start": "2026-11-14", "week_end": "2026-11-20", "minutes": 219, "xp": 2290, "lessons": 44, "sent_date": "2026-11-21", "subject": "‎Antti‎, stop showing off. Or don’t 😊", "streak": 749}, {"week_start": "2026-11-21", "week_end": "2026-11-27", "minutes": 74, "xp": 1497, "lessons": 17, "sent_date": "2026-11-28", "subject": "📈 ‎Antti‎, you’re making serious French progress", "streak": 755}, {"week_start": "2026-11-28", "week_end": "2026-12-04", "minutes": 41, "xp": 432, "lessons": 10, "sent_date": "2026-12-05", "subject": "🤩 ‎Antti‎, your French stats? Just wow.", "streak": 762}, {"week_start": "2026-12-05", "week_end": "2026-12-11", "minutes": 66, "xp": null, "lessons": null, "estimated": true, "time_source": "screentime", "screentime_minutes": 66, "screentime_scale": null, "source": "screentime"}, {"week_start": "2026-12-12", "week_end": "2026-12-18", "minutes": 80, "xp": null, "lessons": null, "estimated": true, "time_source": "screentime", "screentime_minutes": 80, "screentime_scale": null, "source": "screentime"}];
+const DATA = [{"week_start": "2024-07-29", "week_end": "2024-08-04", "minutes": 5, "xp": null, "lessons": 1, "email_days": 2, "estimated": false}, {"week_start": "2024-08-05", "week_end": "2024-08-11", "minutes": 28, "xp": null, "lessons": 3, "email_days": 7, "estimated": false}, {"week_start": "2024-08-12", "week_end": "2024-08-18", "minutes": 41, "xp": 128, "lessons": 5, "email_days": 7, "estimated": false}, {"week_start": "2024-08-19", "week_end": "2024-08-25", "minutes": 24, "xp": 165, "lessons": 6, "email_days": 7, "estimated": false}, {"week_start": "2024-08-26", "week_end": "2024-09-01", "minutes": 32, "xp": 228, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2024-09-02", "week_end": "2024-09-08", "minutes": 31, "xp": 241, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2024-09-09", "week_end": "2024-09-15", "minutes": 25, "xp": 269, "lessons": 11, "email_days": 7, "estimated": false}, {"week_start": "2024-09-16", "week_end": "2024-09-22", "minutes": 31, "xp": 409, "lessons": 14, "email_days": 7, "estimated": false}, {"week_start": "2024-09-23", "week_end": "2024-09-29", "minutes": 15, "xp": 237, "lessons": 6, "email_days": 7, "estimated": false}, {"week_start": "2024-09-30", "week_end": "2024-10-06", "minutes": 29, "xp": 466, "lessons": 10, "email_days": 7, "estimated": false}, {"week_start": "2024-10-07", "week_end": "2024-10-13", "minutes": 20, "xp": 199, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 10.4, "league_window": "2024-10-12 to 2024-10-18", "competition": "leagues"}, {"week_start": "2024-10-14", "week_end": "2024-10-20", "minutes": 463, "xp": null, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 10.9, "league_window": "2024-10-14 to 2024-10-20", "competition": "leagues"}, {"week_start": "2024-10-21", "week_end": "2024-10-27", "minutes": 527, "xp": null, "lessons": 159, "email_days": 7, "estimated": false}, {"week_start": "2024-10-28", "week_end": "2024-11-03", "minutes": 558, "xp": 6178, "lessons": 152, "email_days": 7, "estimated": false}, {"week_start": "2024-11-04", "week_end": "2024-11-10", "minutes": 689, "xp": 6579, "lessons": 155, "email_days": 7, "estimated": false}, {"week_start": "2024-11-11", "week_end": "2024-11-17", "minutes": 822, "xp": 7145, "lessons": 171, "email_days": 7, "estimated": false}, {"week_start": "2024-11-18", "week_end": "2024-11-24", "minutes": 627, "xp": 6982, "lessons": 130, "email_days": 7, "estimated": false}, {"week_start": "2024-11-25", "week_end": "2024-12-01", "minutes": 443, "xp": 4759, "lessons": 80, "email_days": 7, "estimated": false}, {"week_start": "2024-12-02", "week_end": "2024-12-08", "minutes": 290, "xp": 3973, "lessons": 62, "email_days": 7, "estimated": false}, {"week_start": "2024-12-09", "week_end": "2024-12-15", "minutes": 324, "xp": 4622, "lessons": 71, "email_days": 7, "estimated": false}, {"week_start": "2024-12-16", "week_end": "2024-12-22", "minutes": 152, "xp": 1622, "lessons": 32, "email_days": 7, "estimated": false}, {"week_start": "2024-12-23", "week_end": "2024-12-29", "minutes": 155, "xp": 1028, "lessons": 24, "email_days": 7, "estimated": false}, {"week_start": "2024-12-30", "week_end": "2025-01-05", "minutes": 150, "xp": 1144, "lessons": 24, "email_days": 7, "estimated": false}, {"week_start": "2025-01-06", "week_end": "2025-01-12", "minutes": 109, "xp": 702, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-01-13", "week_end": "2025-01-19", "minutes": 105, "xp": 1004, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-01-20", "week_end": "2025-01-26", "minutes": 88, "xp": 615, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-01-27", "week_end": "2025-02-02", "minutes": 93, "xp": 614, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-02-03", "week_end": "2025-02-09", "minutes": 55, "xp": 571, "lessons": 11, "email_days": 7, "estimated": false}, {"week_start": "2025-02-10", "week_end": "2025-02-16", "minutes": 56, "xp": 436, "lessons": 10, "email_days": 7, "estimated": false}, {"week_start": "2025-02-17", "week_end": "2025-02-23", "minutes": 99, "xp": 700, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-02-24", "week_end": "2025-03-02", "minutes": 136, "xp": 1141, "lessons": 21, "email_days": 7, "estimated": false}, {"week_start": "2025-03-03", "week_end": "2025-03-09", "minutes": 143, "xp": 1317, "lessons": 22, "email_days": 7, "estimated": false}, {"week_start": "2025-03-10", "week_end": "2025-03-16", "minutes": 104, "xp": 786, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-03-17", "week_end": "2025-03-23", "minutes": 88, "xp": 632, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-03-24", "week_end": "2025-03-30", "minutes": 109, "xp": 751, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-03-31", "week_end": "2025-04-06", "minutes": 123, "xp": 1157, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-04-07", "week_end": "2025-04-13", "minutes": 84, "xp": 717, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-04-14", "week_end": "2025-04-20", "minutes": 116, "xp": 901, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-04-21", "week_end": "2025-04-27", "minutes": 159, "xp": 1382, "lessons": 28, "email_days": 7, "estimated": false}, {"week_start": "2025-04-28", "week_end": "2025-05-04", "minutes": 167, "xp": 1615, "lessons": 28, "email_days": 7, "estimated": false}, {"week_start": "2025-05-05", "week_end": "2025-05-11", "minutes": 83, "xp": 508, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-05-12", "week_end": "2025-05-18", "minutes": 76, "xp": 702, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-05-19", "week_end": "2025-05-25", "minutes": 92, "xp": 1214, "lessons": 20, "email_days": 7, "estimated": false}, {"week_start": "2025-05-26", "week_end": "2025-06-01", "minutes": 91, "xp": 875, "lessons": 16, "email_days": 7, "estimated": false}, {"week_start": "2025-06-02", "week_end": "2025-06-08", "minutes": 57, "xp": 420, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2025-06-09", "week_end": "2025-06-15", "minutes": 55, "xp": 363, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2025-06-16", "week_end": "2025-06-22", "minutes": 77, "xp": 593, "lessons": 12, "email_days": 7, "estimated": false}, {"week_start": "2025-06-23", "week_end": "2025-06-29", "minutes": 139, "xp": 1148, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-06-30", "week_end": "2025-07-06", "minutes": 123, "xp": 1459, "lessons": 22, "email_days": 7, "estimated": false}, {"week_start": "2025-07-07", "week_end": "2025-07-13", "minutes": 114, "xp": 1212, "lessons": 22, "email_days": 7, "estimated": false}, {"week_start": "2025-07-14", "week_end": "2025-07-20", "minutes": 134, "xp": 1334, "lessons": 23, "email_days": 7, "estimated": false}, {"week_start": "2025-07-21", "week_end": "2025-07-27", "minutes": 83, "xp": 654, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-07-28", "week_end": "2025-08-03", "minutes": 56, "xp": 420, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2025-08-04", "week_end": "2025-08-10", "minutes": 54, "xp": 475, "lessons": 10, "email_days": 7, "estimated": false}, {"week_start": "2025-08-11", "week_end": "2025-08-17", "minutes": 182, "xp": 1621, "lessons": 29, "email_days": 7, "estimated": false}, {"week_start": "2025-08-18", "week_end": "2025-08-24", "minutes": 192, "xp": 2051, "lessons": 33, "email_days": 7, "estimated": false}, {"week_start": "2025-08-25", "week_end": "2025-08-31", "minutes": 154, "xp": 2181, "lessons": 29, "email_days": 7, "estimated": false}, {"week_start": "2025-09-01", "week_end": "2025-09-07", "minutes": 116, "xp": 1006, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-09-08", "week_end": "2025-09-14", "minutes": 113, "xp": 1214, "lessons": 21, "email_days": 7, "estimated": false}, {"week_start": "2025-09-15", "week_end": "2025-09-21", "minutes": 90, "xp": 1093, "lessons": 17, "email_days": 7, "estimated": false}, {"week_start": "2025-09-22", "week_end": "2025-09-28", "minutes": 103, "xp": 1397, "lessons": 19, "email_days": 7, "estimated": false}, {"week_start": "2025-09-29", "week_end": "2025-10-05", "minutes": 83, "xp": 1002, "lessons": 14, "email_days": 7, "estimated": false}, {"week_start": "2025-10-06", "week_end": "2025-10-12", "minutes": 74, "xp": 760, "lessons": 13, "email_days": 7, "estimated": false}, {"week_start": "2025-10-13", "week_end": "2025-10-19", "minutes": 92, "xp": 689, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2025-10-20", "week_end": "2025-10-26", "minutes": 102, "xp": 933, "lessons": 17, "email_days": 7, "estimated": false}, {"week_start": "2025-10-27", "week_end": "2025-11-02", "minutes": 111, "xp": 948, "lessons": 18, "email_days": 7, "estimated": false}, {"week_start": "2025-11-03", "week_end": "2025-11-09", "minutes": 129, "xp": 1269, "lessons": 23, "email_days": 7, "estimated": false}, {"week_start": "2025-11-10", "week_end": "2025-11-16", "minutes": 165, "xp": 1767, "lessons": 30, "email_days": 7, "estimated": false}, {"week_start": "2025-11-17", "week_end": "2025-11-23", "minutes": 137, "xp": 1424, "lessons": 23, "email_days": 7, "estimated": false}, {"week_start": "2025-11-24", "week_end": "2025-11-30", "minutes": 158, "xp": 1488, "lessons": 25, "email_days": 7, "estimated": false}, {"week_start": "2025-12-01", "week_end": "2025-12-07", "minutes": 114, "xp": 1221, "lessons": 21, "email_days": 7, "estimated": false}, {"week_start": "2025-12-08", "week_end": "2025-12-14", "minutes": 204, "xp": 2126, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 10.6, "league_window": "2025-12-08 to 2025-12-14", "competition": "leagues"}, {"week_start": "2025-12-15", "week_end": "2025-12-21", "minutes": 185, "xp": 2005, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 10.7, "league_window": "2025-12-15 to 2025-12-21", "competition": "leagues"}, {"week_start": "2025-12-22", "week_end": "2025-12-28", "minutes": 138, "xp": 1679, "lessons": 26, "email_days": 7, "estimated": false}, {"week_start": "2025-12-29", "week_end": "2026-01-04", "minutes": 111, "xp": 1548, "lessons": 25, "email_days": 7, "estimated": false}, {"week_start": "2026-01-05", "week_end": "2026-01-11", "minutes": 117, "xp": 1378, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 10.9, "league_window": "2026-01-06 to 2026-01-12", "competition": "leagues"}, {"week_start": "2026-01-12", "week_end": "2026-01-18", "minutes": 63, "xp": 686, "lessons": null, "email_days": 0, "estimated": true, "time_source": "league", "xp_per_min_used": 10.9, "league_window": "2026-01-06 to 2026-01-19", "competition": "leagues"}, {"week_start": "2026-01-19", "week_end": "2026-01-25", "minutes": 155, "xp": 1677, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 10.9, "league_window": "2026-01-19 to 2026-01-25", "competition": "leagues"}, {"week_start": "2026-01-26", "week_end": "2026-02-01", "minutes": 145, "xp": 1545, "lessons": 26, "email_days": 7, "estimated": false}, {"week_start": "2026-02-02", "week_end": "2026-02-08", "minutes": 96, "xp": 1039, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 11.1, "league_window": "2026-02-03 to 2026-02-09", "competition": "leagues"}, {"week_start": "2026-02-09", "week_end": "2026-02-15", "minutes": 85, "xp": 870, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 11.5, "league_window": "2026-02-09 to 2026-02-15", "competition": "leagues"}, {"week_start": "2026-02-16", "week_end": "2026-02-22", "minutes": 116, "xp": 1143, "lessons": 18, "email_days": 7, "estimated": false}, {"week_start": "2026-02-23", "week_end": "2026-03-01", "minutes": 113, "xp": 1539, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 11.2, "league_window": "2026-02-23 to 2026-03-01", "competition": "leagues"}, {"week_start": "2026-03-02", "week_end": "2026-03-08", "minutes": 198, "xp": 2111, "lessons": null, "email_days": 0, "estimated": true, "time_source": "league", "xp_per_min_used": 10.7, "league_window": "2026-03-02 to 2026-03-08", "competition": "leagues"}, {"week_start": "2026-03-09", "week_end": "2026-03-15", "minutes": 147, "xp": 1511, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 10.7, "league_window": "2026-03-09 to 2026-03-15", "competition": "leagues"}, {"week_start": "2026-03-16", "week_end": "2026-03-22", "minutes": 165, "xp": 1660, "lessons": 29, "email_days": 7, "estimated": false}, {"week_start": "2026-03-23", "week_end": "2026-03-29", "minutes": 149, "xp": 1830, "lessons": 27, "email_days": 7, "estimated": false}, {"week_start": "2026-03-30", "week_end": "2026-04-05", "minutes": 139, "xp": 1797, "lessons": 28, "email_days": 7, "estimated": false}, {"week_start": "2026-04-06", "week_end": "2026-04-12", "minutes": 115, "xp": 1351, "lessons": 23, "email_days": 7, "estimated": false}, {"week_start": "2026-04-13", "week_end": "2026-04-19", "minutes": 127, "xp": 1630, "lessons": 29, "email_days": 7, "estimated": false}, {"week_start": "2026-04-20", "week_end": "2026-04-26", "minutes": 76, "xp": 628, "lessons": 17, "email_days": 7, "estimated": false}, {"week_start": "2026-04-27", "week_end": "2026-05-03", "minutes": 62, "xp": 580, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2026-05-04", "week_end": "2026-05-10", "minutes": 66, "xp": 834, "lessons": 17, "email_days": 7, "estimated": false}, {"week_start": "2026-05-11", "week_end": "2026-05-17", "minutes": 75, "xp": 834, "lessons": 18, "email_days": 7, "estimated": false}, {"week_start": "2026-05-18", "week_end": "2026-05-24", "minutes": 63, "xp": 806, "lessons": 16, "email_days": 7, "estimated": false}, {"week_start": "2026-05-25", "week_end": "2026-05-31", "minutes": 48, "xp": 914, "lessons": 14, "email_days": 7, "estimated": false}, {"week_start": "2026-06-01", "week_end": "2026-06-07", "minutes": 60, "xp": 789, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2026-06-08", "week_end": "2026-06-14", "minutes": 90, "xp": 1214, "lessons": 20, "email_days": 7, "estimated": false}, {"week_start": "2026-06-15", "week_end": "2026-06-21", "minutes": 141, "xp": 1569, "lessons": 26, "email_days": 7, "estimated": false}, {"week_start": "2026-06-22", "week_end": "2026-06-28", "minutes": 236, "xp": 3411, "lessons": 46, "email_days": 7, "estimated": false}, {"week_start": "2026-06-29", "week_end": "2026-07-05", "minutes": 230, "xp": 3785, "lessons": 50, "email_days": 7, "estimated": false}, {"week_start": "2026-07-06", "week_end": "2026-07-12", "minutes": 167, "xp": 2744, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 13.7, "league_window": "2026-07-07 to 2026-07-13", "competition": "leagues"}, {"week_start": "2026-07-13", "week_end": "2026-07-19", "minutes": 95, "xp": 1327, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 13.5, "league_window": "2026-07-13 to 2026-07-19", "competition": "leagues"}, {"week_start": "2026-07-20", "week_end": "2026-07-26", "minutes": 116, "xp": 1700, "lessons": 29, "email_days": 7, "estimated": false}, {"week_start": "2026-07-27", "week_end": "2026-08-02", "minutes": 90, "xp": 1221, "lessons": 20, "email_days": 7, "estimated": false}, {"week_start": "2026-08-03", "week_end": "2026-08-09", "minutes": 54, "xp": 670, "lessons": 11, "email_days": 7, "estimated": false}, {"week_start": "2026-08-10", "week_end": "2026-08-16", "minutes": 40, "xp": 343, "lessons": 9, "email_days": 7, "estimated": false}, {"week_start": "2026-08-17", "week_end": "2026-08-23", "minutes": 54, "xp": 473, "lessons": 11, "email_days": 7, "estimated": false}, {"week_start": "2026-08-24", "week_end": "2026-08-30", "minutes": 45, "xp": 416, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 13.1, "league_window": "2026-08-25 to 2026-08-31", "competition": "diamond-tournament"}, {"week_start": "2026-08-31", "week_end": "2026-09-06", "minutes": 121, "xp": 1630, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 13.1, "league_window": "2026-08-31 to 2026-09-06", "competition": "leagues"}, {"week_start": "2026-09-07", "week_end": "2026-09-13", "minutes": 108, "xp": 1621, "lessons": 24, "email_days": 7, "estimated": false}, {"week_start": "2026-09-14", "week_end": "2026-09-20", "minutes": 105, "xp": 1599, "lessons": 27, "email_days": 7, "estimated": false}, {"week_start": "2026-09-21", "week_end": "2026-09-27", "minutes": 94, "xp": 1240, "lessons": 27, "email_days": 7, "estimated": false}, {"week_start": "2026-09-28", "week_end": "2026-10-04", "minutes": 118, "xp": 1272, "lessons": 28, "email_days": 7, "estimated": false}, {"week_start": "2026-10-05", "week_end": "2026-10-11", "minutes": 150, "xp": 1093, "lessons": 27, "email_days": 7, "estimated": false}, {"week_start": "2026-10-12", "week_end": "2026-10-18", "minutes": 107, "xp": 1384, "lessons": null, "email_days": 5, "estimated": true, "time_source": "league", "xp_per_min_used": 12.9, "league_window": "2026-10-12 to 2026-10-18", "competition": "leagues"}, {"week_start": "2026-10-19", "week_end": "2026-10-25", "minutes": 99, "xp": 1280, "lessons": null, "email_days": 0, "estimated": true, "time_source": "league", "xp_per_min_used": 12.9, "league_window": "2026-10-19 to 2026-10-25", "competition": "leagues"}, {"week_start": "2026-10-26", "week_end": "2026-11-01", "minutes": null, "xp": null, "lessons": null, "email_days": 2, "estimated": true, "time_source": "league", "xp_per_min_used": 12.9, "league_window": "2026-10-27 to 2026-11-02", "competition": "leagues"}, {"week_start": "2026-11-02", "week_end": "2026-11-08", "minutes": 52, "xp": 733, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2026-11-09", "week_end": "2026-11-15", "minutes": 130, "xp": 1761, "lessons": 31, "email_days": 7, "estimated": false}, {"week_start": "2026-11-16", "week_end": "2026-11-22", "minutes": 178, "xp": 2063, "lessons": 36, "email_days": 7, "estimated": false}, {"week_start": "2026-11-23", "week_end": "2026-11-29", "minutes": 65, "xp": 1193, "lessons": 15, "email_days": 7, "estimated": false}, {"week_start": "2026-11-30", "week_end": "2026-12-06", "minutes": 46, "xp": null, "lessons": null, "email_days": 5, "estimated": true, "time_source": "screentime", "screentime_minutes": 17, "screentime_scale": null}, {"week_start": "2026-12-07", "week_end": "2026-12-13", "minutes": 69, "xp": null, "lessons": null, "email_days": 0, "estimated": true, "time_source": "screentime", "screentime_minutes": 69, "screentime_scale": null}, {"week_start": "2026-12-14", "week_end": "2026-12-20", "minutes": 84, "xp": null, "lessons": null, "email_days": 0, "estimated": true, "time_source": "screentime", "screentime_minutes": 84, "screentime_scale": null}];
 // Classroom sessions: hours spent in offline French courses, which Duolingo
 // obviously knows nothing about. Kept as its own source and never folded into
 // the reported minutes -- a session whose length isn't known yet carries
 // hours: null and counts as attendance without contributing time.
 const OFFLINE = [{"date": "2024-10-23", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-10-30", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-05", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-06", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-08", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-13", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-18", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-20", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-25", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-11-27", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2024-11-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-02", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-04", "hours": 1, "course": "A2 conversation course", "attended": false, "source": "Institut français course page", "confirmed": true}, {"date": "2024-12-05", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2024-12-11", "hours": 1, "course": "A2 conversation course", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-20", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-01-24", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-01-27", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-07", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-02-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-02-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-03", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-03-10", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-14", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-17", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-24", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-03-28", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-03-31", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-04-07", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-11", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-04-14", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-04-28", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "attended": false, "confirmed": true}, {"date": "2025-05-05", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-06", "hours": 1, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-05-12", "hours": 1.5, "course": "B1 course (spring 2025)", "source": "Institut français course page", "confirmed": true}, {"date": "2025-05-23", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2025-06-03", "hours": 1.5, "course": "Private lessons A2/B1", "source": "Institut français agenda", "confirmed": true}, {"date": "2026-08-24", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-08-31", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-14", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "attended": false, "confirmed": true}, {"date": "2026-09-21", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-09-28", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-05", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-19", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-10-26", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-02", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-09", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-16", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-23", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-11-30", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true}, {"date": "2026-12-07", "hours": 1.5, "course": "B1 course (autumn 2026)", "source": "Institut français course schedule", "confirmed": true, "attended": false}];
-const BUILT_AT = "2026-12-29T16:04:45Z";
+const BUILT_AT = "2026-12-29T16:20:10Z";
 // WordDive study time, logged by hand from its study report, one row per
 // period (normally a Monday-to-Sunday week; a single day or any other range
 // also works). WordDive weeks don't line up with Duolingo's Saturday report
@@ -533,6 +541,7 @@ const BUILT_AT = "2026-12-29T16:04:45Z";
 // lands in whichever week, month or year contains it. That even spread is an
 // approximation -- it's why the table marks these figures with "≈".
 const WORDDIVE = [{"start": "2026-11-22", "end": "2026-11-22", "minutes": 6.0}, {"start": "2026-11-23", "end": "2026-11-29", "minutes": 78.0}, {"start": "2026-11-30", "end": "2026-12-06", "minutes": 80.0}, {"start": "2026-12-07", "end": "2026-12-13", "minutes": 74.0}, {"start": "2026-12-14", "end": "2026-12-20", "minutes": 69.0}, {"start": "2026-12-21", "end": "2026-12-27", "minutes": 91.0}];
+const LAST_EMAIL_END = "2026-12-04";
 const WD_DAYS = [];
 (WORDDIVE || []).forEach(r => {
   const a = new Date(r.start + 'T00:00:00Z'), b = new Date(r.end + 'T00:00:00Z');
@@ -596,10 +605,7 @@ const fullWeeks = rows.filter(r => !r.estimated);
 const estWeeks = rows.filter(r => r.estimated);
 
 const totalMinutes = minuteWeeks.reduce((s, r) => s + r.minutes, 0);
-document.getElementById('rangeBadge').textContent =
-  `${rows[0].week_start} → ${rows[rows.length - 1].week_end}`;
-document.getElementById('tableSub').textContent =
-  `${fmt(rows.length)} weeks · ${fmt(fullWeeks.length)} from report emails, ${fmt(estWeeks.length)} estimated · click a column to sort`;
+// (range badge is set once the weekly grid exists -- see renderKpis)
 
 const kpiRow = document.getElementById('kpiRow');
 const estMinutes = rows.filter(r => r.estimated && metricValue(r, 'minutes') !== null)
@@ -614,69 +620,100 @@ const estMinutes = rows.filter(r => r.estimated && metricValue(r, 'minutes') !==
 // known (reported or estimated) -- a week whose report never came would
 // otherwise pull the average down with a zero that isn't one.
 function renderKpis() {
+  const dur = (m) => fmtDuration(Math.round(m));
+  const short = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const weekTotal = (w) => (w.minutes || 0) + (w.wdMinutes || 0) + (w.offlineMinutes || 0);
+
+  // The latest week that has fully ended (Monday-Sunday).
   const completed = weeklyFull.filter(w => w.weekEnd < TODAY_ISO);
   const ref = completed[completed.length - 1];
+  const refIdx = weeklyFull.indexOf(ref);
+  const before = weeklyFull.slice(0, refIdx);
   const duoMissing = ref.minutes === null;
+  document.getElementById('rangeBadge').textContent = `${weeklyFull[0].label} → ${ref.weekEnd}`;
+
+  // Each source compared with its own average over the 8 weeks before the
+  // latest one. Within ±10% counts as about the same.
+  const ROLL = 8;
+  const rolling = (vals) => {
+    const v = vals.filter(x => x !== null).slice(-ROLL);
+    return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null;
+  };
+  const cmp = (val, avgV) => {
+    if (val === null || avgV === null) return null;
+    if (avgV === 0) return val > 0 ? 'up' : 'same';
+    const r = (val - avgV) / avgV;
+    return r > 0.1 ? 'up' : r < -0.1 ? 'down' : 'same';
+  };
+
+  // Overall average: weeks with a Duolingo figure, all sources.
   const known = weeklyFull.filter(w => w.minutes !== null && w.label <= ref.label);
-  const avg = (list) => list.length ? list.reduce((t, w) => t + weekTotal(w), 0) / list.length : 0;
-  const avgAll = avg(known), avg12 = avg(known.slice(-12));
-  const prior4 = known.filter(w => w.label < ref.label).slice(-4), prior4Avg = avg(prior4);
-  const refTotal = weekTotal(ref);
-  const trendPct = !duoMissing && prior4.length && prior4Avg > 0 ? Math.round((refTotal - prior4Avg) / prior4Avg * 100) : null;
-  const refDate = new Date(ref.label + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const dur = (m) => fmtDuration(Math.round(m));
+  const avgOf = (list) => list.length ? list.reduce((t, w) => t + weekTotal(w), 0) / list.length : 0;
 
-  // ----- What's missing or zero in the latest completed week -----
-  // States: missing (nothing logged), partial (some days logged), estimated
-  // (Duolingo, no email), unconfirmed (classroom), zero (logged as 0 min).
+  // ----- Completeness of the latest week (D / W / C boxes) -----
   const refDays = Array.from({ length: 7 }, (_, i) => addDays(new Date(ref.label + 'T00:00:00Z'), i).toISOString().slice(0, 10));
-  const short = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
   const duoFlag = duoMissing ? 'missing' : ref.estimated ? 'estimated' : ref.minutes === 0 ? 'zero' : null;
-
   const wdCovered = new Set(WD_DAYS.map(d => d.date));
   const wdDaysIn = refDays.filter(d => wdCovered.has(d)).length;
   const wdLastDay = WD_DAYS.length ? WD_DAYS.reduce((m, d) => d.date > m ? d.date : m, '') : null;
+  const wdFirstDay = WD_DAYS.length ? WD_DAYS.reduce((m, d) => d.date < m ? d.date : m, '9999') : null;
   const wdFlag = wdDaysIn === 0 ? 'missing' : wdDaysIn < 7 ? 'partial' : !ref.wdMinutes ? 'zero' : null;
-
   const classIn = (OFFLINE || []).filter(sx => sx.date >= ref.label && sx.date <= ref.weekEnd);
   const unconfirmed = ATTENDED.filter(sx => sx.confirmed !== true);
   const classFlag = unconfirmed.length ? 'unconfirmed' : !ref.offlineMinutes ? 'zero' : null;
-
-  // Box per source: full / half / empty (see the .box styles).
   const boxState = { missing: 'empty', zero: 'empty', partial: 'half', estimated: 'half', unconfirmed: 'full', null: 'full' };
-  const BOX_NOTE = { missing: 'nothing logged', zero: '0 min', partial: 'part of the week logged', estimated: 'estimated, no report email', unconfirmed: 'not yet confirmed', null: 'in' };
-  const boxes = [['D', 'Duolingo', duoFlag], ...(wdWeeksLogged ? [['W', 'WordDive', wdFlag]] : []),
-                 ...(classMinutes > 0 || classSessions > 0 ? [['C', 'Course', classFlag]] : [])]
+  const BOX_NOTE = { missing: 'nothing logged', zero: '0 min', partial: 'part of the week logged', estimated: 'partly estimated, no full email', unconfirmed: 'not yet confirmed', null: 'in' };
+  const hasWd = wdWeeksLogged > 0, hasClass = classMinutes > 0 || classSessions > 0;
+  const boxes = [['D', 'Duolingo', duoFlag], ...(hasWd ? [['W', 'WordDive', wdFlag]] : []),
+                 ...(hasClass ? [['C', 'Course', classFlag]] : [])]
     .map(([k, name, f]) => ({ k, state: boxState[f], title: `${name}: ${BOX_NOTE[f]}` }));
-  const incomplete = boxes.some(x => x.state !== 'full');
+
+  // ----- Per-source figures -----
+  const duoAvg = rolling(before.map(w => w.minutes));
+  const wdAvg = rolling(before.filter(w => wdFirstDay && w.weekEnd >= wdFirstDay).map(w => w.wdMinutes || 0));
+  const classAvg = rolling(before.map(w => w.offlineMinutes || 0));
+  const totAvg = rolling(before.map(w => w.minutes === null ? null : weekTotal(w)));
+  const refTotal = weekTotal(ref);
 
   const kpis = [
-    { label: 'Avg per week', value: dur(avgAll), cls: 'accent',
-      sub: `all sources · last 12 weeks ${dur(avg12)}` },
-    { label: 'Latest week', value: (incomplete && (ref.estimated || wdFlag === 'partial') ? '≈ ' : '') + dur(refTotal), boxes,
-      cls: trendPct === null ? '' : trendPct >= 0 ? 'accent' : 'muted',
-      sub: `week of ${refDate}` + (trendPct === null ? '' :
-        ` · ${trendPct > 0 ? '▲ +' : trendPct < 0 ? '▼ ' : '= '}${trendPct}% vs prior 4 weeks`) },
-    { label: 'Duolingo time', value: fmtDuration(totalMinutes),
-      sub: `latest week ${duoMissing ? 'not reported' : (ref.estimated ? '≈ ' : '') + dur(ref.minutes)}` +
-           (estMinutes ? ` · incl. ~${dur(estMinutes)} estimated` : '') },
+    { label: 'Avg per week', value: dur(avgOf(known)), cls: 'accent',
+      sub: `all sources · last 12 weeks ${dur(avgOf(known.slice(-12)))}` },
+    { label: 'Latest week', boxes,
+      value: (duoMissing || ref.estimated || wdFlag === 'partial' ? '≈ ' : '') + dur(refTotal),
+      dir: duoMissing ? null : cmp(refTotal, totAvg),
+      strong: `week of ${short(ref.label)}`,
+      sub: totAvg !== null ? `all sources · 8-week avg ${dur(totAvg)}` : 'all sources' },
+    { label: 'Duolingo',
+      value: duoMissing ? '—' : (ref.estimated ? '≈ ' : '') + dur(ref.minutes),
+      dir: cmp(ref.minutes, duoAvg),
+      strong: `Total ${fmtDuration(totalMinutes)}`,
+      sub: duoMissing ? 'latest week not in yet' + (duoAvg !== null ? ` · 8-week avg ${dur(duoAvg)}` : '')
+                      : (duoAvg !== null ? `8-week avg ${dur(duoAvg)}` : '') +
+                        (estMinutes ? ` · ~${dur(estMinutes)} of total estimated` : '') },
   ];
-  if (wdWeeksLogged) kpis.push({ label: 'WordDive time', value: dur(wdMinutesTotal),
-    sub: wdFlag === 'missing' ? `latest week not logged · logged through ${short(wdLastDay)}`
-       : wdFlag === 'partial' ? `latest week ≈ ${dur(ref.wdMinutes || 0)} so far · logged through ${short(wdLastDay)}`
-       : `latest week ${ref.wdMinutes ? '≈ ' + dur(ref.wdMinutes) : '0m'}` });
-  if (classMinutes > 0 || classSessions > 0) kpis.push({ label: 'Classroom time', value: dur(classMinutes),
+  if (hasWd) kpis.push({ label: 'WordDive',
+    value: wdFlag === 'missing' ? '—' : '≈ ' + dur(ref.wdMinutes || 0),
+    dir: wdFlag === 'missing' || wdFlag === 'partial' ? null : cmp(ref.wdMinutes || 0, wdAvg),
+    strong: `Total ${dur(wdMinutesTotal)}`,
+    sub: wdFlag === 'missing' || wdFlag === 'partial' ? `logged through ${short(wdLastDay)}`
+       : (wdAvg !== null ? `8-week avg ${dur(wdAvg)}` : '') });
+  if (hasClass) kpis.push({ label: 'Classroom',
+    value: dur(ref.offlineMinutes || 0),
+    dir: cmp(ref.offlineMinutes || 0, classAvg),
+    strong: `Total ${dur(classMinutes)}`,
     sub: (classFlag === 'unconfirmed'
            ? `${unconfirmed.length} past session${unconfirmed.length === 1 ? '' : 's'} not confirmed`
-           : `latest week ${ref.offlineMinutes ? dur(ref.offlineMinutes) : classIn.length ? '0m (absent)' : '0m · none booked'}`) +
+           : !ref.offlineMinutes ? (classIn.length ? 'absent this week' : 'no class this week')
+           : `8-week avg ${dur(classAvg || 0)}`) +
          (PLANNED.length ? ` · ${PLANNED.length} more booked` : '') });
 
+  const DIR = { up: ['▲', 'above its 8-week average'], down: ['▼', 'below its 8-week average'],
+                same: ['≈', 'about the same as its 8-week average'] };
   for (const k of kpis) {
     const el = document.createElement('div');
     el.className = 'kpi';
-    el.innerHTML = `<p class="label"><span></span></p><p class="value ${k.cls||''}"></p><p class="sub"></p>`;
+    el.innerHTML = `<p class="label"><span></span></p><p class="value ${k.cls||''}"><span class="v"></span></p>` +
+                   `<p class="strong"></p><p class="sub"></p>`;
     el.querySelector('.label span').textContent = k.label;
     if (k.boxes) {
       const wrap = document.createElement('span');
@@ -692,8 +729,17 @@ function renderKpis() {
       }
       el.querySelector('.label').appendChild(wrap);
     }
-    el.querySelector('.value').textContent = k.value;
-    el.querySelector('.sub').textContent = k.sub;
+    el.querySelector('.value .v').textContent = k.value;
+    if (k.dir) {
+      const d = document.createElement('span');
+      d.className = 'dir ' + k.dir;
+      d.textContent = DIR[k.dir][0];
+      d.title = `Latest week is ${DIR[k.dir][1]}`;
+      d.setAttribute('aria-label', d.title);
+      el.querySelector('.value').appendChild(d);
+    }
+    if (k.strong) el.querySelector('.strong').textContent = k.strong; else el.querySelector('.strong').remove();
+    el.querySelector('.sub').textContent = k.sub || '';
     kpiRow.appendChild(el);
   }
 }
@@ -865,6 +911,7 @@ for (let d = new Date(firstWeek); d <= lastWeek; d = addDays(d, 7)) {
     score: scoreByWeek.has(key) ? scoreByWeek.get(key) : null,
     hasData: !!r,
     estimated: !!(r && r.estimated),
+    emailDays: r ? (r.email_days ?? 7) : 0,
     leagueWindow: (r && r.league_window) || null,
     competition: (r && r.competition) || null,
     ratioUsed: (r && r.xp_per_min_used) || null,
@@ -910,11 +957,11 @@ renderRanges('gapList', rangesWhere(w => !w.hasData));
 (function buildLine() {
   const el = document.getElementById('buildLine');
   if (!el) return;
-  const lastEmail = rows.filter(r => !r.estimated).slice(-1)[0];
+  const lastEmailEnd = LAST_EMAIL_END;
   const built = BUILT_AT ? new Date(BUILT_AT) : null;
   el.innerHTML =
-    `Weekly data through <strong>${rows[rows.length - 1].week_end}</strong>` +
-    (lastEmail ? ` · last report email covers ${lastEmail.week_end}` : '') +
+    `Weekly data through <strong>${weeklyFull[weeklyFull.length - 1].weekEnd}</strong>` +
+    (lastEmailEnd ? ` · last Duolingo email covers the week to ${lastEmailEnd}` : '') +
     (built ? ` · page rebuilt ${built.toISOString().slice(0, 16).replace('T', ' ')} UTC` : '');
 })();
 renderRanges('estList', rangesWhere(w => w.estimated));
@@ -1044,14 +1091,14 @@ function fullLabel(period, item) {
   if (period === 'monthly') {
     const d = new Date(item.label + '-01T00:00:00Z');
     return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) +
-      (item.hasData ? ` · ${item.weekCount} week${item.weekCount === 1 ? '' : 's'} reported` : ' · no reports');
+      (item.hasData ? ` · ${item.weekCount} week${item.weekCount === 1 ? '' : 's'} with Duolingo data` : ' · no Duolingo data');
   }
-  return `${item.label}` + (item.hasData ? ` · ${item.weekCount} weeks reported` : ' · no reports');
+  return `${item.label}` + (item.hasData ? ` · ${item.weekCount} weeks with Duolingo data` : ' · no Duolingo data');
 }
 
 // ---------- Bar chart ----------
 const METRIC_META = {
-  minutes: { colorVar: '--accent-sage', fallback: '#436F4C', title: 'Time', lower: 'time', verb: 'Time spent learning', format: fmtDuration },
+  minutes: { colorVar: '--accent-sage', fallback: '#00913a', title: 'Time', lower: 'time', verb: 'Time spent learning', format: fmtDuration },
   xp: { colorVar: '--accent-pink', fallback: '#C2409A', title: 'XP', lower: 'XP', verb: 'Experience points earned', format: v => fmt(v) + ' XP' },
   lessons: { colorVar: '--accent-amber', fallback: '#B8752E', title: 'Lessons', lower: 'lessons', verb: 'Lessons completed', format: v => fmt(v) + ' lessons' },
   // A level, not a weekly quantity -- drawn as a line against the CEFR bands,
@@ -1060,7 +1107,7 @@ const METRIC_META = {
            verb: 'Duolingo Score and CEFR level', format: v => 'Score ' + Math.round(v), isLevel: true },
 };
 const PERIOD_META = {
-  weekly: 'by report week',
+  weekly: 'by week (Monday–Sunday)',
   monthly: 'by month',
   annual: 'by year',
 };
@@ -1134,7 +1181,7 @@ function buildBarChart() {
   const color = cssVar(meta.colorVar) || meta.fallback;
   const mutedColor = cssVar('--ink-muted') || '#8B948E';
   const estColor = cssVar('--accent-estimate') || '#748DA3';
-  const classColor = cssVar('--accent-class') || '#004722';
+  const classColor = cssVar('--accent-class') || '#2a9dd1';
   const wdColor = cssVar('--accent-wd') || '#1F8A8A';
 
   const isLevel = !!meta.isLevel;
@@ -1204,7 +1251,10 @@ function buildBarChart() {
         : (d[currentMetric] === null ? 0 : d[currentMetric])),
         ...(trend || []).filter(v => v !== null)) * 1.12 || 1);
 
-  const gap = currentPeriod === 'weekly' ? 1.5 : 6;
+  // No gaps between weekly or monthly columns: with 100+ weeks the gaps were
+  // most of the visual noise. Years stay separated -- there are only a few.
+  const gap = currentPeriod === 'annual' ? 6 : 0;
+  const rx = gap ? 3 : 0;
   const barW = Math.max(1, plotW / n - gap);
 
   function xLeft(i) { return padL + i * (plotW / n) + gap / 2; }
@@ -1229,10 +1279,10 @@ function buildBarChart() {
   pat.setAttribute("patternTransform", "rotate(45)");
   const patBg = document.createElementNS(svgNS, "rect");
   patBg.setAttribute("width", "5"); patBg.setAttribute("height", "5");
-  patBg.setAttribute("fill", estColor); patBg.setAttribute("opacity", "0.45");
+  patBg.setAttribute("fill", color); patBg.setAttribute("opacity", "0.35");
   const patLine = document.createElementNS(svgNS, "rect");
   patLine.setAttribute("width", "2.2"); patLine.setAttribute("height", "5");
-  patLine.setAttribute("fill", estColor);
+  patLine.setAttribute("fill", color);
   pat.appendChild(patBg); pat.appendChild(patLine);
   defs.appendChild(pat);
   svg.appendChild(defs);
@@ -1375,7 +1425,7 @@ function buildBarChart() {
       rect.setAttribute("y", y(val));
       rect.setAttribute("width", barW);
       rect.setAttribute("height", Math.max(bh, metricKnown ? 1.5 : 1));
-      rect.setAttribute("rx", Math.min(3, barW / 2));
+      rect.setAttribute("rx", Math.min(rx, barW / 2));
       rect.setAttribute("fill", metricKnown ? (isEst ? "url(#estHatch)" : color) : mutedColor);
       rect.setAttribute("class", "bar " + (metricKnown ? (isEst ? "has-data estimated" : "has-data") : "no-data"));
       svg.appendChild(rect);
@@ -1392,7 +1442,7 @@ function buildBarChart() {
         wrect.setAttribute("y", y(val + wm));
         wrect.setAttribute("width", barW);
         wrect.setAttribute("height", Math.max((wm / maxVal) * plotH, 1.5));
-        wrect.setAttribute("rx", Math.min(3, barW / 2));
+        wrect.setAttribute("rx", Math.min(rx, barW / 2));
         wrect.setAttribute("fill", wdColor);
         wrect.setAttribute("class", "bar has-data worddive");
         svg.appendChild(wrect);
@@ -1405,7 +1455,7 @@ function buildBarChart() {
         orect.setAttribute("y", y(val + wm + om));
         orect.setAttribute("width", barW);
         orect.setAttribute("height", Math.max(oh, 1.5));
-        orect.setAttribute("rx", Math.min(3, barW / 2));
+        orect.setAttribute("rx", Math.min(rx, barW / 2));
         orect.setAttribute("fill", classColor);
         orect.setAttribute("class", "bar has-data classroom");
         svg.appendChild(orect);
@@ -1478,11 +1528,13 @@ function buildBarChart() {
           addNote(`CEFR ${band ? band[0] : 'B2'}` +
             (nextBand ? ` · ${Math.ceil(nextBand[3] - raw)} points to ${nextBand[0]}` : ''));
         } else if (currentPeriod === 'weekly' && d.estimated) {
-          addNote('No report email for this week');
+          addNote(d.emailDays
+            ? `${7 - d.emailDays} of 7 days not covered by a Duolingo email`
+            : 'No Duolingo email for this week');
           if (currentMetric === 'minutes' && d.timeSource === 'screentime') {
             addNote(d.stScale
               ? `Time from iPhone Screen Time (${fmtDuration(d.stMinutes)}), scaled ×${d.stScale} to Duolingo's own measure`
-              : `Time from iPhone Screen Time, as logged — not yet calibrated against report weeks`);
+              : `Time from iPhone Screen Time, as logged — not yet calibrated against Duolingo email weeks`);
           } else if (currentMetric === 'minutes' && d.ratioUsed) {
             addNote(`Time derived at ${d.ratioUsed} XP/min from the league score, the local rate for nearby weeks`);
           }
@@ -1490,7 +1542,7 @@ function buildBarChart() {
             addNote(`XP from the ${d.competition === 'diamond-tournament' ? 'tournament' : 'league'} week ${d.leagueWindow}`);
           }
         } else if (currentPeriod !== 'weekly' && d.estCount > 0) {
-          addNote(`Includes ${d.estCount} week${d.estCount === 1 ? '' : 's'} with no report email, estimated`);
+          addNote(`Includes ${d.estCount} week${d.estCount === 1 ? '' : 's'} with estimated Duolingo days (no email)`);
         }
       }
 
@@ -1781,9 +1833,9 @@ rows.filter(r => !gridKeys.has(r.week_start)).forEach(r => {
 
 const gapWeeks = tableRows.filter(r => !r.hasData).length;
 document.getElementById('tableSub').textContent =
-  `${fmt(tableRows.length)} weeks · ${fmt(fullWeeks.length)} from report emails, ` +
-  `${fmt(estWeeks.length)} estimated` +
-  (gapWeeks ? `, ${fmt(gapWeeks)} with no report` : '') + ` · click a column to sort`;
+  `${fmt(tableRows.length)} weeks (Monday–Sunday) · Duolingo: ${fmt(fullWeeks.length)} from emails, ` +
+  `${fmt(estWeeks.length)} partly or fully estimated` +
+  (gapWeeks ? `, ${fmt(gapWeeks)} with no figure` : '') + ` · click a column to sort`;
 
 let sortKey = 'week_start', sortDir = -1;
 function renderTable() {
