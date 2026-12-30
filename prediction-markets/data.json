@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T22:42:35+00:00",
+  "generated_at": "2026-12-30T12:49:19+00:00",
   "venues": {
     "polymarket": {
       "ok": true,
@@ -38,7 +38,7 @@
       "worst_loss": -99.99,
       "staked": 613.89,
       "roi": -0.333916,
-      "irr": -0.8318,
+      "irr": -0.83031,
       "median_days_held": 0
     }
   },
@@ -54,7 +54,7 @@
     "worst_loss": -99.99,
     "staked": 1926.8,
     "roi": -0.064955,
-    "irr": -0.45666,
+    "irr": -0.455946,
     "median_days_held": 24
   },
   "positions": [
@@ -77,8 +77,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXTRUMPIRAN-27JAN01",
       "opened_at": "2026-08-06",
-      "days_held": 145,
-      "annualized": 0.08804865764354064
+      "days_held": 146,
+      "annualized": 0.08741996310213018
     },
     {
       "venue": "kalshi",
@@ -99,8 +99,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXPAHLAVIHEAD-27JAN-RPAH",
       "opened_at": "2026-07-28",
-      "days_held": 154,
-      "annualized": 0.07565827968096883
+      "days_held": 155,
+      "annualized": 0.07515226454802981
     },
     {
       "venue": "kalshi",
@@ -121,8 +121,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXDIESELMAXY-26DEC31-T7.00",
       "opened_at": "2026-09-28",
-      "days_held": 92,
-      "annualized": -0.99999993783436
+      "days_held": 93,
+      "annualized": -0.999999925691394
     },
     {
       "venue": "kalshi",
@@ -143,8 +143,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
       "opened_at": "2026-09-28",
-      "days_held": 92,
-      "annualized": -0.9999999480128197
+      "days_held": 93,
+      "annualized": -0.9999999377384456
     }
   ],
   "closed": [
