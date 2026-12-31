@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T22:46:05+00:00",
+  "generated_at": "2026-12-31T13:04:19+00:00",
   "venues": {
     "polymarket": {
       "ok": true,
@@ -38,7 +38,7 @@
       "worst_loss": -99.99,
       "staked": 613.89,
       "roi": -0.333916,
-      "irr": -0.83031,
+      "irr": -0.828822,
       "median_days_held": 0
     }
   },
@@ -54,7 +54,7 @@
     "worst_loss": -99.99,
     "staked": 1926.8,
     "roi": -0.064955,
-    "irr": -0.455946,
+    "irr": -0.455234,
     "median_days_held": 24
   },
   "positions": [
@@ -77,8 +77,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXTRUMPIRAN-27JAN01",
       "opened_at": "2026-08-06",
-      "days_held": 146,
-      "annualized": 0.08741996310213018
+      "days_held": 147,
+      "annualized": 0.08680017812008334
     },
     {
       "venue": "kalshi",
@@ -99,8 +99,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXPAHLAVIHEAD-27JAN-RPAH",
       "opened_at": "2026-07-28",
-      "days_held": 155,
-      "annualized": 0.07515226454802981
+      "days_held": 156,
+      "annualized": 0.07465297027240525
     },
     {
       "venue": "kalshi",
@@ -121,8 +121,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXDIESELMAXY-26DEC31-T7.00",
       "opened_at": "2026-09-28",
-      "days_held": 93,
-      "annualized": -0.999999925691394
+      "days_held": 94,
+      "annualized": -0.9999999115130708
     },
     {
       "venue": "kalshi",
@@ -143,8 +143,8 @@
       "redeemable": false,
       "url": "https://kalshi.com/markets/KXAAAGASMAX-26DEC31-4.60",
       "opened_at": "2026-09-28",
-      "days_held": 93,
-      "annualized": -0.9999999377384456
+      "days_held": 94,
+      "annualized": -0.9999999257190938
     }
   ],
   "closed": [
@@ -194,27 +194,6 @@
       "url": "https://polymarket.com/event/will-the-us-invade-cuba-in-2026"
     },
     {
-      "venue": "kalshi",
-      "title": "Will Democratics win the Senate race in Alaska?",
-      "ticker": "SENATEAK-26-D",
-      "outcome": "Yes",
-      "size": 42.55,
-      "avg_price": 0.705,
-      "cost_basis": 29.9967,
-      "realized_pnl": 8.2983,
-      "pct_pnl": 27.664,
-      "opened_at": "2026-10-29",
-      "closed_at": "2026-11-18",
-      "days_held": 20,
-      "annualized": 85.24855812967883,
-      "url": "https://kalshi.com/markets/SENATEAK-26-D",
-      "payout": 38.295,
-      "sold": 42.55,
-      "sale_proceeds": 38.295,
-      "settlement_payout": 0.0,
-      "fees": 0.6372
-    },
-    {
       "venue": "polymarket",
       "title": "2026 Balance of Power: D Senate, D House",
       "outcome": "No",
@@ -228,6 +207,27 @@
       "days_held": 234,
       "annualized": 3.120265065659211e-05,
       "url": "https://polymarket.com/event/balance-of-power-2026-midterms"
+    },
+    {
+      "venue": "kalshi",
+      "title": "Will Democratics win the Senate race in Alaska?",
+      "ticker": "SENATEAK-26-D",
+      "outcome": "Yes",
+      "size": 42.55,
+      "avg_price": 0.705,
+      "cost_basis": 29.9967,
+      "realized_pnl": 8.2983,
+      "pct_pnl": 27.664,
+      "opened_at": "2026-10-29",
+      "closed_at": "2026-11-04",
+      "days_held": 6,
+      "annualized": null,
+      "url": "https://kalshi.com/markets/SENATEAK-26-D",
+      "payout": 38.295,
+      "sold": 42.55,
+      "sale_proceeds": 38.295,
+      "settlement_payout": 0.0,
+      "fees": 0.6372
     },
     {
       "venue": "polymarket",
